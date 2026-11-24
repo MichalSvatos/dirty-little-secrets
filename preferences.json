@@ -26,8 +26,8 @@
     { "id": "watching_porn", "label": "Watching porn together", "category": "Practices", "complements": [] },
     { "id": "watching_mirror", "label": "Mirror play (watching yourselves in a mirror)", "category": "Practices", "complements": [] },
 
-    { "id": "dom_light", "label": "Taking the lead", "category": "Power Dynamics", "complements": ["sub_light"] },
-    { "id": "sub_light", "label": "Letting your partner take the lead", "category": "Power Dynamics", "complements": ["dom_light"] },
+    { "id": "dom_light", "label": "Playing dom", "category": "Power Dynamics", "complements": ["sub_light"] },
+    { "id": "sub_light", "label": "Playing sub", "category": "Power Dynamics", "complements": ["dom_light"] },
     { "id": "roleplay_lead", "label": "Leading the roleplay", "category": "Power Dynamics", "complements": ["roleplay_follow"] },
     { "id": "roleplay_follow", "label": "Following along in roleplay", "category": "Power Dynamics", "complements": ["roleplay_lead"] },
     { "id": "commanding", "label": "Giving orders", "category": "Power Dynamics", "complements": ["obeying"] },
