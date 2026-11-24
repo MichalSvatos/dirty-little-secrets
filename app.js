@@ -264,7 +264,7 @@ function renderResults(matches, user1, user2) {
       for (const player of curious) {
         const tag = document.createElement('span');
         tag.className = 'badge curious';
-        tag.textContent = '🔥 ' + player + ' · curious to try';
+        tag.textContent = '🔥 ' + player + ' is curious to try';
         tagRow.appendChild(tag);
       }
       li.appendChild(tagRow);
