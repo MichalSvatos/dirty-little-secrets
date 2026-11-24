@@ -61,6 +61,30 @@ form legend {
   padding: 0 6px;
 }
 
+/* Optional player-name input */
+.name-row { margin: 0 0 16px; }
+.name-row label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.name-row .optional { color: var(--muted); font-weight: 400; }
+.name-row input {
+  font: inherit;
+  width: 100%;
+  max-width: 320px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+}
+.name-row input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .pref-row {
   display: flex;
 }

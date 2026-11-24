@@ -9,9 +9,11 @@ A tiny two-user preference-matching demo:
    preference), and notes which players are merely *curious to try* it.
 
 Each checked preference reveals an optional **"curious to try"** sub-checkbox
-as an extra parameter of the choice. Complementary opposites (e.g. giving ↔
-receiving a massage) are still detected by the matching logic, but are not
-shown in the results — only exact matches are listed.
+as an extra parameter of the choice. Each player can optionally enter a
+**name**, which is shown in the results in place of "Player 1"/"Player 2".
+Complementary opposites (e.g. giving ↔ receiving a massage) are still
+detected by the matching logic, but are not shown in the results — only
+exact matches are listed.
 
 ## Tech stack
 

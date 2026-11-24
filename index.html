@@ -19,7 +19,13 @@
     <!-- Step 1: User 1 -->
     <section id="screen-user1" class="screen">
       <h2>Player 1 — pick your preferences</h2>
-      <form id="user1-form"></form>
+      <form id="user1-form">
+        <div class="name-row">
+          <label for="user1-name">What should we call you? <span class="optional">(optional)</span></label>
+          <input id="user1-name" data-player-name type="text" maxlength="40"
+                 placeholder="Player 1" autocomplete="off">
+        </div>
+      </form>
       <div class="actions">
         <button type="submit" form="user1-form" class="btn primary">Next</button>
       </div>
@@ -37,7 +43,13 @@
     <!-- Step 3: User 2 -->
     <section id="screen-user2" class="screen hidden">
       <h2>Player 2 — pick your preferences</h2>
-      <form id="user2-form"></form>
+      <form id="user2-form">
+        <div class="name-row">
+          <label for="user2-name">What should we call you? <span class="optional">(optional)</span></label>
+          <input id="user2-name" data-player-name type="text" maxlength="40"
+                 placeholder="Player 2" autocomplete="off">
+        </div>
+      </form>
       <div class="actions">
         <button type="submit" form="user2-form" class="btn primary">Finish</button>
       </div>

@@ -104,6 +104,7 @@ async function loadConfig() {
  * App state + screens
  * ------------------------------------------------------------ */
 
+// Each player: { name: string|null, selections: [{ id, curious }] }
 const state = { byId: new Map(), user1: null, user2: null };
 
 const SCREENS = ['user1', 'waiting', 'user2', 'results'];
@@ -131,7 +132,9 @@ function renderPreferenceForm(formId) {
     groups.get(category).push(p);
   }
 
-  form.innerHTML = '';
+  // Only remove the rendered fieldsets — the form also holds the static
+  // (optional) player-name input.
+  form.querySelectorAll('fieldset').forEach((fs) => fs.remove());
   for (const [category, prefs] of groups) {
     const fieldset = document.createElement('fieldset');
     fieldset.innerHTML = '<legend>' + escapeHtml(category) + '</legend>';
@@ -186,6 +189,13 @@ function collectSelection(formId) {
   return selections;
 }
 
+/** Read the optional player-name input. Empty -> null. */
+function readName(formId) {
+  const input = document.querySelector('#' + formId + ' input[data-player-name]');
+  const name = input ? input.value.trim() : '';
+  return name === '' ? null : name;
+}
+
 function resetForms() {
   for (const formId of ['user1-form', 'user2-form']) {
     const form = document.getElementById(formId);
@@ -197,7 +207,7 @@ function resetForms() {
   }
 }
 
-function renderResults(matches, user1Sel, user2Sel) {
+function renderResults(matches, user1, user2) {
   const list = document.getElementById('match-list');
   const summary = document.getElementById('match-summary');
   list.innerHTML = '';
@@ -206,8 +216,10 @@ function renderResults(matches, user1Sel, user2Sel) {
   // decision) — only exact matches, where both players picked the same
   // preference, are shown.
   const shown = matches.filter((m) => m.type === 'standard');
-  const sel1 = new Map(user1Sel.map((s) => [s.id, s]));
-  const sel2 = new Map(user2Sel.map((s) => [s.id, s]));
+  const sel1 = new Map(user1.selections.map((s) => [s.id, s]));
+  const sel2 = new Map(user2.selections.map((s) => [s.id, s]));
+  const name1 = user1.name || 'Player 1';
+  const name2 = user2.name || 'Player 2';
 
   if (shown.length === 0) {
     summary.textContent = 'No matches this time.';
@@ -244,8 +256,8 @@ function renderResults(matches, user1Sel, user2Sel) {
 
     // One "curious to try" badge per player who set the flag.
     const curious = [];
-    if (sel1.get(pref.id) && sel1.get(pref.id).curious) curious.push('Player 1');
-    if (sel2.get(pref.id) && sel2.get(pref.id).curious) curious.push('Player 2');
+    if (sel1.get(pref.id) && sel1.get(pref.id).curious) curious.push(name1);
+    if (sel2.get(pref.id) && sel2.get(pref.id).curious) curious.push(name2);
     if (curious.length > 0) {
       const tagRow = document.createElement('div');
       tagRow.className = 'match-tags';
@@ -270,7 +282,10 @@ function wireUp() {
   // User 1: pick preferences, then "Next" -> waiting state.
   document.getElementById('user1-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    state.user1 = collectSelection('user1-form');
+    state.user1 = {
+      name: readName('user1-form'),
+      selections: collectSelection('user1-form'),
+    };
     showScreen('waiting');
   });
 
@@ -282,11 +297,14 @@ function wireUp() {
   // User 2: pick preferences, then "Finish" -> compute + show results.
   document.getElementById('user2-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    state.user2 = collectSelection('user2-form');
+    state.user2 = {
+      name: readName('user2-form'),
+      selections: collectSelection('user2-form'),
+    };
     renderResults(
       computeMatches(
-        state.user1.map((s) => s.id),
-        state.user2.map((s) => s.id),
+        state.user1.selections.map((s) => s.id),
+        state.user2.selections.map((s) => s.id),
         state.byId
       ),
       state.user1,
