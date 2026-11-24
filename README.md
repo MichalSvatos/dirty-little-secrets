@@ -11,9 +11,9 @@ A tiny two-user preference-matching demo:
 Each checked preference reveals an optional **"curious to try"** sub-checkbox
 as an extra parameter of the choice. Each player can optionally enter a
 **name**, which is shown in the results in place of "Player 1"/"Player 2".
-Complementary opposites (e.g. giving ↔ receiving a massage) are still
-detected by the matching logic, but are not shown in the results — only
-exact matches are listed.
+Both match types appear in the results: exact matches as **"Both chose"**
+rows and complementary opposites (e.g. giving ↔ receiving a massage) as
+**"Complementary"** rows.
 
 ## Tech stack
 
@@ -91,8 +91,8 @@ For every pair (a ∈ user 1's picks, b ∈ user 2's picks):
    **complementary** match (each unordered pair is counted at most once,
    even if both users selected both ends of the pair)
 
-Both match types are computed and covered by `matches.test.js`, but the
-results screen currently displays standard matches only (complementary
-matches are hidden). Selections are collected as
+Both match types are computed, covered by `matches.test.js`, and shown in
+the results (exact matches as "Both chose", complementary pairs as
+"Complementary"). Selections are collected as
 `{ id, curious }` objects, where `curious` is the "curious to try" flag;
 the flag is display-only and does not affect matching.

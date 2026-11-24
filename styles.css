@@ -10,6 +10,8 @@
   --accent-dark: #c93d5c;
   --standard: #2f9e63;
   --standard-bg: #e7f5ee;
+  --complementary: #7a4fd0;
+  --complementary-bg: #f0eafb;
   --curious: #b07d2e;
   --curious-bg: #f8eeda;
 }
@@ -174,7 +176,9 @@ label.curious input[type="checkbox"] {
   white-space: nowrap;
 }
 .badge.both-chose { background: var(--standard-bg); color: var(--standard); }
+.badge.complementary { background: var(--complementary-bg); color: var(--complementary); }
 .badge.curious { background: var(--curious-bg); color: var(--curious); }
+.arrow { color: var(--complementary); font-weight: 700; }
 .no-matches { color: var(--muted); font-style: italic; }
 
 /* Load error (e.g. opened via file:// instead of a local server) */

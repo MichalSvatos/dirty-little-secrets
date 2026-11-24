@@ -215,16 +215,12 @@ function renderResults(matches, user1, user2) {
   const summary = document.getElementById('match-summary');
   list.innerHTML = '';
 
-  // Complementary pairs are computed but hidden from the results (POC
-  // decision) — only exact matches, where both players picked the same
-  // preference, are shown.
-  const shown = matches.filter((m) => m.type === 'standard');
   const sel1 = new Map(user1.selections.map((s) => [s.id, s]));
   const sel2 = new Map(user2.selections.map((s) => [s.id, s]));
   const name1 = user1.name || 'Player 1';
   const name2 = user2.name || 'Player 2';
 
-  if (shown.length === 0) {
+  if (matches.length === 0) {
     summary.textContent = 'No matches this time.';
     const li = document.createElement('li');
     li.className = 'no-matches';
@@ -233,34 +229,55 @@ function renderResults(matches, user1, user2) {
     return;
   }
 
-  summary.textContent =
-    shown.length + (shown.length === 1 ? ' match' : ' matches');
+  // Exact matches first, complementary pairs after.
+  const ordered = [...matches].sort(
+    (a, b) => (a.type === 'standard' ? 0 : 1) - (b.type === 'standard' ? 0 : 1)
+  );
 
-  for (const m of shown) {
-    const pref = m.preferences[0];
+  const exactCount = matches.filter((m) => m.type === 'standard').length;
+  const compCount = matches.length - exactCount;
+  summary.textContent =
+    matches.length + (matches.length === 1 ? ' match' : ' matches') +
+    (compCount > 0
+      ? ' — ' + exactCount + ' exact, ' + compCount + ' complementary'
+      : '');
+
+  for (const m of ordered) {
+    const standard = m.type === 'standard';
     const li = document.createElement('li');
     li.className = 'match';
 
-    // "Both chose" badge + the preference label.
+    // Head row: badge + the match text.
     const head = document.createElement('div');
     head.className = 'match-head';
 
     const badge = document.createElement('span');
-    badge.className = 'badge both-chose';
-    badge.textContent = 'Both chose';
+    badge.className = 'badge ' + (standard ? 'both-chose' : 'complementary');
+    badge.textContent = standard ? 'Both chose' : 'Complementary';
 
     const text = document.createElement('span');
     text.className = 'match-text';
-    text.textContent = pref.label;
+    if (standard) {
+      text.textContent = m.preferences[0].label;
+    } else {
+      // First side is player 1's pick, second side is player 2's.
+      text.innerHTML =
+        escapeHtml(m.preferences[0].label) +
+        ' <span class="arrow">&#8596;</span> ' +
+        escapeHtml(m.preferences[1].label);
+    }
 
     head.appendChild(badge);
     head.appendChild(text);
     li.appendChild(head);
 
-    // One "curious to try" badge per player who set the flag.
+    // "Curious to try" badge per player. For complementary matches each
+    // player's flag belongs to their own side of the pair.
+    const s1 = sel1.get(m.preferences[0].id);
+    const s2 = sel2.get(standard ? m.preferences[0].id : m.preferences[1].id);
     const curious = [];
-    if (sel1.get(pref.id) && sel1.get(pref.id).curious) curious.push(name1);
-    if (sel2.get(pref.id) && sel2.get(pref.id).curious) curious.push(name2);
+    if (s1 && s1.curious) curious.push(name1);
+    if (s2 && s2.curious) curious.push(name2);
     if (curious.length > 0) {
       const tagRow = document.createElement('div');
       tagRow.className = 'match-tags';
