@@ -54,4 +54,12 @@ assert.ok(isComplementaryPair(byId.get('massage_give'), byId.get('massage_receiv
 assert.ok(isComplementaryPair(byId.get('massage_receive'), byId.get('massage_give')));
 assert.ok(!isComplementaryPair(byId.get('cooker'), byId.get('early_bird')));
 
+// 9. A self-referencing complement (config typo) never creates a
+//    complementary match on its own — only the standard overlap counts.
+const selfc = { id: 'selfc', label: 'Self', complements: ['selfc'] };
+assert.deepStrictEqual(
+  types(computeMatches(['selfc'], ['selfc'], new Map([['selfc', selfc]]))),
+  ['standard']
+);
+
 console.log('All matching tests passed.');

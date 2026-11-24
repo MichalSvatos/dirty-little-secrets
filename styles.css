@@ -8,10 +8,7 @@
   --line: #e4e1db;
   --accent: #e0526f;
   --accent-dark: #c93d5c;
-  --standard: #2f9e63;
-  --standard-bg: #e7f5ee;
-  --complementary: #7a4fd0;
-  --complementary-bg: #f0eafb;
+  --curious: #b07d2e;
 }
 
 * { box-sizing: border-box; }
@@ -61,6 +58,10 @@ form legend {
   padding: 0 6px;
 }
 
+.pref-row {
+  display: flex;
+}
+
 label.pref {
   display: flex;
   align-items: center;
@@ -68,12 +69,37 @@ label.pref {
   padding: 6px 2px;
   cursor: pointer;
   border-radius: 6px;
+  width: 70%;
 }
 label.pref:hover { background: #faf9f7; }
 label.pref input[type="checkbox"] {
   width: 18px;
   height: 18px;
   accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* "Curious to try" — revealed after the preference is checked */
+label.curious {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px 28px;
+  padding: 4px 2px;
+  font-size: 0.9em;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 6px;
+}
+label.curious:hover { background: #faf9f7; }
+label.curious input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--curious);
+}
+
+.curious.hidden {
+  display: none;
 }
 
 .actions { margin-top: 20px; display: flex; gap: 12px; }
@@ -103,30 +129,18 @@ label.pref input[type="checkbox"] {
 
 #match-list { list-style: none; margin: 0; padding: 0; }
 .match {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   margin-bottom: 8px;
 }
-.match.complementary {
-  background: var(--complementary-bg);
-  border-color: transparent;
+.match-text .curious-tag {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--curious);
 }
-.badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.badge.standard { background: var(--standard-bg); color: var(--standard); }
-.badge.complementary { background: #fff; color: var(--complementary); }
-.arrow { color: var(--complementary); font-weight: 700; }
 .no-matches { color: var(--muted); font-style: italic; }
 
 /* Load error (e.g. opened via file:// instead of a local server) */

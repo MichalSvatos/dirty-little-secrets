@@ -5,9 +5,13 @@ A tiny two-user preference-matching demo:
 1. **User 1** checks preferences and clicks **Next** → the app enters a
    waiting state.
 2. **User 2** clicks **Continue**, checks preferences, and clicks **Finish**.
-3. The app shows **every match** — both exact overlaps (*standard*) and
-   configured opposites (*complementary*, e.g. "giving a massage" ↔
-   "receiving a massage").
+3. The app shows every **exact match** (both players picked the same
+   preference), and notes which players are merely *curious to try* it.
+
+Each checked preference reveals an optional **"curious to try"** sub-checkbox
+as an extra parameter of the choice. Complementary opposites (e.g. giving ↔
+receiving a massage) are still detected by the matching logic, but are not
+shown in the results — only exact matches are listed.
 
 ## Tech stack
 
@@ -84,3 +88,9 @@ For every pair (a ∈ user 1's picks, b ∈ user 2's picks):
 2. `a.complements` contains `b.id`, or `b.complements` contains `a.id` →
    **complementary** match (each unordered pair is counted at most once,
    even if both users selected both ends of the pair)
+
+Both match types are computed and covered by `matches.test.js`, but the
+results screen currently displays standard matches only (complementary
+matches are hidden). Selections are collected as
+`{ id, curious }` objects, where `curious` is the "curious to try" flag;
+the flag is display-only and does not affect matching.

@@ -136,70 +136,110 @@ function renderPreferenceForm(formId) {
     const fieldset = document.createElement('fieldset');
     fieldset.innerHTML = '<legend>' + escapeHtml(category) + '</legend>';
     for (const p of prefs) {
+      const row = document.createElement('div');
+      row.className = 'pref-row';
+
       const label = document.createElement('label');
       label.className = 'pref';
       label.innerHTML =
         '<input type="checkbox" value="' + escapeHtml(p.id) + '"> ' +
         '<span>' + escapeHtml(p.label) + '</span>';
-      fieldset.appendChild(label);
+
+      // "Curious to try" — revealed only after the preference is checked.
+      const curious = document.createElement('label');
+      curious.className = 'curious hidden';
+      curious.dataset.curiousFor = p.id;
+      curious.innerHTML =
+        '<input type="checkbox"> ' +
+        '<span>Curious to try</span>';
+
+      const main = label.querySelector('input');
+      main.addEventListener('change', () => {
+        curious.classList.toggle('hidden', !main.checked);
+        if (!main.checked) {
+          curious.querySelector('input').checked = false;
+        }
+      });
+
+      row.appendChild(label);
+      row.appendChild(curious);
+      fieldset.appendChild(row);
     }
     form.appendChild(fieldset);
   }
 }
 
+/** @returns {Array<{id: string, curious: boolean}>} */
 function collectSelection(formId) {
-  return Array.from(
-    document.querySelectorAll('#' + formId + ' input[type="checkbox"]:checked')
-  ).map((cb) => cb.value);
+  const form = document.getElementById(formId);
+  const selections = [];
+  for (const main of form.querySelectorAll('label.pref input')) {
+    if (!main.checked) continue;
+    const curiousBox = form.querySelector(
+      'label.curious[data-curious-for="' + main.value + '"] input'
+    );
+    selections.push({
+      id: main.value,
+      curious: !!(curiousBox && curiousBox.checked),
+    });
+  }
+  return selections;
 }
 
 function resetForms() {
   for (const formId of ['user1-form', 'user2-form']) {
-    document.getElementById(formId).reset();
+    const form = document.getElementById(formId);
+    form.reset();
+    // form.reset() leaves revealed "curious" rows visible — hide them again.
+    form.querySelectorAll('label.curious').forEach((el) => {
+      el.classList.add('hidden');
+    });
   }
 }
 
-function renderResults(matches) {
+/** Small "curious to try" tag for a player's selection, if set. */
+function curiousTag(sel, playerName) {
+  return sel && sel.curious
+    ? '<span class="curious-tag">' + playerName + ' &middot; curious to try</span>'
+    : '';
+}
+
+function renderResults(matches, user1Sel, user2Sel) {
   const list = document.getElementById('match-list');
   const summary = document.getElementById('match-summary');
   list.innerHTML = '';
 
-  const standardCount = matches.filter((m) => m.type === 'standard').length;
-  const complementaryCount =
-    matches.length - standardCount;
+  // Complementary pairs are computed but hidden from the results (POC
+  // decision) — only exact matches, where both players picked the same
+  // preference, are shown.
+  const shown = matches.filter((m) => m.type === 'standard');
+  const sel1 = new Map(user1Sel.map((s) => [s.id, s]));
+  const sel2 = new Map(user2Sel.map((s) => [s.id, s]));
 
-  if (matches.length === 0) {
+  if (shown.length === 0) {
     summary.textContent = 'No matches this time.';
     const li = document.createElement('li');
     li.className = 'no-matches';
-    li.textContent =
-      'Nothing in common — or opposites that never met. Try again!';
+    li.textContent = 'Nothing in common. Try again!';
     list.appendChild(li);
     return;
   }
 
   summary.textContent =
-    matches.length + (matches.length === 1 ? ' match' : ' matches') +
-    ' — ' + standardCount + ' standard, ' +
-    complementaryCount + ' complementary';
+    shown.length + (shown.length === 1 ? ' match' : ' matches');
 
-  for (const m of matches) {
+  for (const m of shown) {
+    const pref = m.preferences[0];
     const li = document.createElement('li');
-    li.className = 'match ' + m.type;
-
-    const badge = document.createElement('span');
-    badge.className = 'badge ' + m.type;
-    badge.textContent = m.type === 'standard' ? 'Standard' : 'Complementary';
+    li.className = 'match standard';
 
     const text = document.createElement('span');
     text.className = 'match-text';
-    text.innerHTML = m.type === 'standard'
-      ? 'Both chose: ' + escapeHtml(m.preferences[0].label)
-      : escapeHtml(m.preferences[0].label) +
-        ' <span class="arrow">&#8596;</span> ' +
-        escapeHtml(m.preferences[1].label);
+    text.innerHTML =
+      'Both chose: ' + escapeHtml(pref.label) +
+      curiousTag(sel1.get(pref.id), 'Player 1') +
+      curiousTag(sel2.get(pref.id), 'Player 2');
 
-    li.appendChild(badge);
     li.appendChild(text);
     list.appendChild(li);
   }
@@ -226,7 +266,15 @@ function wireUp() {
   document.getElementById('user2-form').addEventListener('submit', (e) => {
     e.preventDefault();
     state.user2 = collectSelection('user2-form');
-    renderResults(computeMatches(state.user1, state.user2, state.byId));
+    renderResults(
+      computeMatches(
+        state.user1.map((s) => s.id),
+        state.user2.map((s) => s.id),
+        state.byId
+      ),
+      state.user1,
+      state.user2
+    );
     showScreen('results');
   });
 
