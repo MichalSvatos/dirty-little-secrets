@@ -1,0 +1,49 @@
+{
+  "preferences": [
+    { "id": "cuddling", "label": "Cuddling/Snuggling", "category": "Affection", "complements": [] },
+    { "id": "kissing", "label": "Passionate Kissing", "category": "Affection", "complements": [] },
+    { "id": "massage_give", "label": "Giving massages", "category": "Affection", "complements": ["massage_receive"] },
+    { "id": "massage_receive", "label": "Receiving massages", "category": "Affection", "complements": ["massage_give"] },
+    { "id": "eye_contact", "label": "Deep eye contact", "category": "Affection", "complements": [] },
+
+    { "id": "oral_give", "label": "Giving oral sex", "category": "Practices", "complements": ["oral_receive"] },
+    { "id": "oral_receive", "label": "Receiving oral sex", "category": "Practices", "complements": ["oral_give"] },
+    { "id": "manual_give", "label": "Giving manual stimulation", "category": "Practices", "complements": ["manual_receive"] },
+    { "id": "manual_receive", "label": "Receiving manual stimulation", "category": "Practices", "complements": ["manual_give"] },
+    { "id": "dirty_talk_give", "label": "Talking dirty", "category": "Practices", "complements": ["dirty_talk_receive"] },
+    { "id": "dirty_talk_receive", "label": "Hearing dirty talk", "category": "Practices", "complements": ["dirty_talk_give"] },
+    { "id": "quickies", "label": "Quickies", "category": "Practices", "complements": [] },
+    { "id": "slow_sex", "label": "Slow/Mindful sex", "category": "Practices", "complements": [] },
+    { "id": "shower_sex", "label": "Shower/Bath intimacy", "category": "Practices", "complements": [] },
+
+    { "id": "dom_light", "label": "Being the dominant partner", "category": "Power Dynamics", "complements": ["sub_light"] },
+    { "id": "sub_light", "label": "Being the submissive partner", "category": "Power Dynamics", "complements": ["dom_light"] },
+    { "id": "roleplay_lead", "label": "Leading the roleplay", "category": "Power Dynamics", "complements": ["roleplay_follow"] },
+    { "id": "roleplay_follow", "label": "Following the roleplay", "category": "Power Dynamics", "complements": ["roleplay_lead"] },
+    { "id": "commanding", "label": "Giving commands", "category": "Power Dynamics", "complements": ["obeying"] },
+    { "id": "obeying", "label": "Obeying commands", "category": "Power Dynamics", "complements": ["commanding"] },
+
+    { "id": "bondage_give", "label": "Tying/Restraining a partner", "category": "Kink", "complements": ["bondage_receive"] },
+    { "id": "bondage_receive", "label": "Being tied/restrained", "category": "Kink", "complements": ["bondage_give"] },
+    { "id": "spanking_give", "label": "Giving spankings", "category": "Kink", "complements": ["spanking_receive"] },
+    { "id": "spanking_receive", "label": "Receiving spankings", "category": "Kink", "complements": ["spanking_give"] },
+    { "id": "blindfold_give", "label": "Blindfolding a partner", "category": "Kink", "complements": ["blindfold_receive"] },
+    { "id": "blindfold_receive", "label": "Being blindfolded", "category": "Kink", "complements": ["blindfold_give"] },
+    { "id": "impact_give", "label": "Giving heavy impact (flogging/caning)", "category": "Kink", "complements": ["impact_receive"] },
+    { "id": "impact_receive", "label": "Receiving heavy impact", "category": "Kink", "complements": ["impact_give"] },
+    { "id": "edge_give", "label": "Controlling a partner's orgasm (Edging)", "category": "Kink", "complements": ["edge_receive"] },
+    { "id": "edge_receive", "label": "Having my orgasm controlled", "category": "Kink", "complements": ["edge_give"] },
+    { "id": "temp_play", "label": "Temperature play (Ice/Wax)", "category": "Kink", "complements": [] },
+
+    { "id": "exhibitionism", "label": "Exhibitionism (Being seen)", "category": "Niche", "complements": ["voyeurism"] },
+    { "id": "voyeurism", "label": "Voyeurism (Watching)", "category": "Niche", "complements": ["exhibitionism"] },
+    { "id": "feet_fetish", "label": "Feet/Toes", "category": "Niche", "complements": [] },
+    { "id": "leather_latex", "label": "Leather/Latex/PVC", "category": "Niche", "complements": [] },
+    { "id": "water_sports", "label": "Water sports (Urolagnia)", "category": "Niche", "complements": [] },
+    { "id": "medical_play", "label": "Medical play", "category": "Niche", "complements": [] },
+    { "id": "pet_play_dom", "label": "Being the owner (Pet play)", "category": "Niche", "complements": ["pet_play_sub"] },
+    { "id": "pet_play_sub", "label": "Being the pet (Pet play)", "category": "Niche", "complements": ["pet_play_dom"] },
+    { "id": "electro_stim", "label": "Electro-stimulation", "category": "Niche", "complements": [] },
+    { "id": "shibari", "label": "Intricate rope bondage (Shibari)", "category": "Niche", "complements": [] }
+  ]
+}
