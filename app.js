@@ -132,9 +132,7 @@ function renderPreferenceForm(formId) {
     groups.get(category).push(p);
   }
 
-  // Only remove the rendered fieldsets — the form also holds the static
-  // (optional) player-name input.
-  form.querySelectorAll('fieldset').forEach((fs) => fs.remove());
+  form.innerHTML = '';
   for (const [category, prefs] of groups) {
     const fieldset = document.createElement('fieldset');
     fieldset.innerHTML = '<legend>' + escapeHtml(category) + '</legend>';
@@ -190,16 +188,21 @@ function collectSelection(formId) {
 }
 
 /** Read the optional player-name input. Empty -> null. */
-function readName(formId) {
-  const input = document.querySelector('#' + formId + ' input[data-player-name]');
+function readName(inputId) {
+  const input = document.getElementById(inputId);
   const name = input ? input.value.trim() : '';
   return name === '' ? null : name;
 }
 
 function resetForms() {
-  for (const formId of ['user1-form', 'user2-form']) {
+  for (const [formId, nameInputId] of [
+    ['user1-form', 'user1-name'],
+    ['user2-form', 'user2-name'],
+  ]) {
     const form = document.getElementById(formId);
     form.reset();
+    // The name inputs live outside the forms, so clear them explicitly.
+    document.getElementById(nameInputId).value = '';
     // form.reset() leaves revealed "curious" rows visible — hide them again.
     form.querySelectorAll('label.curious').forEach((el) => {
       el.classList.add('hidden');
@@ -283,7 +286,7 @@ function wireUp() {
   document.getElementById('user1-form').addEventListener('submit', (e) => {
     e.preventDefault();
     state.user1 = {
-      name: readName('user1-form'),
+      name: readName('user1-name'),
       selections: collectSelection('user1-form'),
     };
     showScreen('waiting');
@@ -298,7 +301,7 @@ function wireUp() {
   document.getElementById('user2-form').addEventListener('submit', (e) => {
     e.preventDefault();
     state.user2 = {
-      name: readName('user2-form'),
+      name: readName('user2-name'),
       selections: collectSelection('user2-form'),
     };
     renderResults(

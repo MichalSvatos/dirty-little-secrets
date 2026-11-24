@@ -62,7 +62,7 @@ form legend {
 }
 
 /* Optional player-name input */
-.name-row { margin: 0 0 16px; }
+.name-row { margin: 0; }
 .name-row label {
   display: block;
   font-size: 0.9rem;
