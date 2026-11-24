@@ -8,7 +8,10 @@
   --line: #e4e1db;
   --accent: #e0526f;
   --accent-dark: #c93d5c;
+  --standard: #2f9e63;
+  --standard-bg: #e7f5ee;
   --curious: #b07d2e;
+  --curious-bg: #f8eeda;
 }
 
 * { box-sizing: border-box; }
@@ -134,13 +137,20 @@ label.curious input[type="checkbox"] {
   border-radius: 8px;
   margin-bottom: 8px;
 }
-.match-text .curious-tag {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.78rem;
-  font-style: italic;
-  color: var(--curious);
+.match-head { display: flex; align-items: center; gap: 10px; }
+.match-text { flex: 1; }
+.match-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
+.badge.both-chose { background: var(--standard-bg); color: var(--standard); }
+.badge.curious { background: var(--curious-bg); color: var(--curious); }
 .no-matches { color: var(--muted); font-style: italic; }
 
 /* Load error (e.g. opened via file:// instead of a local server) */

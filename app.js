@@ -197,13 +197,6 @@ function resetForms() {
   }
 }
 
-/** Small "curious to try" tag for a player's selection, if set. */
-function curiousTag(sel, playerName) {
-  return sel && sel.curious
-    ? '<span class="curious-tag">' + playerName + ' &middot; curious to try</span>'
-    : '';
-}
-
 function renderResults(matches, user1Sel, user2Sel) {
   const list = document.getElementById('match-list');
   const summary = document.getElementById('match-summary');
@@ -231,16 +224,40 @@ function renderResults(matches, user1Sel, user2Sel) {
   for (const m of shown) {
     const pref = m.preferences[0];
     const li = document.createElement('li');
-    li.className = 'match standard';
+    li.className = 'match';
+
+    // "Both chose" badge + the preference label.
+    const head = document.createElement('div');
+    head.className = 'match-head';
+
+    const badge = document.createElement('span');
+    badge.className = 'badge both-chose';
+    badge.textContent = 'Both chose';
 
     const text = document.createElement('span');
     text.className = 'match-text';
-    text.innerHTML =
-      'Both chose: ' + escapeHtml(pref.label) +
-      curiousTag(sel1.get(pref.id), 'Player 1') +
-      curiousTag(sel2.get(pref.id), 'Player 2');
+    text.textContent = pref.label;
 
-    li.appendChild(text);
+    head.appendChild(badge);
+    head.appendChild(text);
+    li.appendChild(head);
+
+    // One "curious to try" badge per player who set the flag.
+    const curious = [];
+    if (sel1.get(pref.id) && sel1.get(pref.id).curious) curious.push('Player 1');
+    if (sel2.get(pref.id) && sel2.get(pref.id).curious) curious.push('Player 2');
+    if (curious.length > 0) {
+      const tagRow = document.createElement('div');
+      tagRow.className = 'match-tags';
+      for (const player of curious) {
+        const tag = document.createElement('span');
+        tag.className = 'badge curious';
+        tag.textContent = '🔥 ' + player + ' · curious to try';
+        tagRow.appendChild(tag);
+      }
+      li.appendChild(tagRow);
+    }
+
     list.appendChild(li);
   }
 }
