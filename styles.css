@@ -1,19 +1,20 @@
 /* Plain CSS only — no frameworks. */
 
 :root {
-  --bg: #f7f5f2;
-  --card: #ffffff;
-  --ink: #22242a;
-  --muted: #6b6f76;
-  --line: #e4e1db;
-  --accent: #e0526f;
-  --accent-dark: #c93d5c;
-  --standard: #2f9e63;
-  --standard-bg: #e7f5ee;
-  --complementary: #7a4fd0;
-  --complementary-bg: #f0eafb;
-  --curious: #b07d2e;
-  --curious-bg: #f8eeda;
+  /* Dark "midnight" palette: near-black plum + hot pink */
+  --bg: #140a11;
+  --card: #1f1219;
+  --ink: #f6e8ef;
+  --muted: #a8879a;
+  --line: #38222e;
+  --accent: #ff2e7e;
+  --accent-dark: #d61b66;
+  --standard: #ff5c9d;
+  --standard-bg: #3a1729;
+  --complementary: #c084fc;
+  --complementary-bg: #2b1a40;
+  --curious: #fbbf24;
+  --curious-bg: #3a2c12;
 }
 
 * { box-sizing: border-box; }
@@ -21,7 +22,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background: radial-gradient(1200px 600px at 50% -10%, #2b1222 0%, var(--bg) 55%) fixed;
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
@@ -35,13 +36,21 @@ body {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(34, 36, 42, 0.06);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 80px rgba(255, 46, 126, 0.07);
   max-width: 800px;
   width: 100%;
   padding: 32px;
 }
 
-h1 { margin: 0 0 4px; font-size: 1.7rem; margin: auto}
+h1 {
+  margin: 0 0 4px;
+  font-size: 2.4rem;
+  margin: auto;
+  background: linear-gradient(90deg, var(--accent), var(--complementary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .tagline { margin: 0 0 24px; color: var(--muted); }
 h2 { font-size: 1.2rem; margin: 0 0 16px; }
 
@@ -79,7 +88,7 @@ form legend {
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: #150c12;
   color: var(--ink);
 }
 .name-row input:focus {
@@ -106,7 +115,7 @@ label.pref {
   border-radius: 6px;
   width: 70%;
 }
-label.pref:hover { background: #faf9f7; }
+label.pref:hover { background: rgba(255, 255, 255, 0.05); }
 label.pref input[type="checkbox"] {
   width: 18px;
   height: 18px;
@@ -134,7 +143,7 @@ label.curious {
   }
 }
 
-label.curious:hover { background: #faf9f7; }
+label.curious:hover { background: rgba(255, 255, 255, 0.05); }
 label.curious input[type="checkbox"] {
   width: 15px;
   height: 15px;
@@ -153,11 +162,11 @@ label.curious input[type="checkbox"] {
   padding: 10px 20px;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: #fff;
+  background: #2a1822;
   color: var(--ink);
   cursor: pointer;
 }
-.btn:hover { background: #faf9f7; }
+.btn:hover { background: #38222e; }
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -234,9 +243,9 @@ label.curious input[type="checkbox"] {
 
 /* Load error (e.g. opened via file:// instead of a local server) */
 .error {
-  background: #fdecec;
-  color: #a33;
-  border: 1px solid #f5c6c6;
+  background: #3a1418;
+  color: #ff9aa2;
+  border: 1px solid #5c2328;
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 16px;
