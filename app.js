@@ -253,22 +253,36 @@ function renderResults(matches, user1, user2) {
 
     const badge = document.createElement('span');
     badge.className = 'badge ' + (standard ? 'both-chose' : 'complementary');
-    badge.textContent = standard ? 'Both chose' : 'Complementary';
+    // Static markup (arrow icon + label) — no user data, so innerHTML is safe.
+    badge.innerHTML =
+      '<span class="arrow">&#8596;</span> <span>' +
+      (standard ? 'Both chose' : 'Complementary') +
+      '</span>';
 
     const text = document.createElement('span');
     text.className = 'match-text';
     if (standard) {
       text.textContent = m.preferences[0].label;
-    } else {
-      // First side is player 1's pick, second side is player 2's.
-      text.innerHTML =
-        escapeHtml(m.preferences[0].label) +
-        ' <span class="arrow">&#8596;</span> ' +
-        escapeHtml(m.preferences[1].label);
     }
 
-    head.appendChild(badge);
-    head.appendChild(text);
+    if (standard) {
+      head.appendChild(text);
+      head.appendChild(badge);
+      head.appendChild(text.cloneNode(true));
+
+    } else {
+      const player1 = document.createElement('span');
+      player1.className = 'match-text';
+      const player2 = document.createElement('span');
+      player2.className = 'match-text';
+      player1.textContent = m.preferences[0].label;
+      player2.textContent = m.preferences[1].label;
+
+      head.appendChild(player1);
+      head.appendChild(badge);
+      head.appendChild(player2);
+
+    }
     li.appendChild(head);
 
     // "Curious to try" badge per player. For complementary matches each
@@ -284,7 +298,7 @@ function renderResults(matches, user1, user2) {
       for (const player of curious) {
         const tag = document.createElement('span');
         tag.className = 'badge curious';
-        tag.textContent = '🔥 ' + player + ' is curious to try';
+        tag.innerHTML = '<span>🔥</span> ' + player + ' is curious to try';
         tagRow.appendChild(tag);
       }
       li.appendChild(tagRow);
