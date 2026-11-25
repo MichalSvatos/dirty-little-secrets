@@ -196,7 +196,7 @@ label.curious input[type="checkbox"] {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 8px;
   white-space: nowrap;
 }
 
@@ -214,7 +214,7 @@ label.curious input[type="checkbox"] {
   flex-direction: row;
 }
 
-.badge.curious:last-of-type {
+.badge.curious + .badge.curious {
   flex-direction: row-reverse;
 
   @media (max-width: 767px) {
