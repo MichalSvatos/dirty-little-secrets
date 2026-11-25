@@ -25,6 +25,13 @@
   --complementary-bg: #2b1a40;
   --curious: #fbbf24;
   --curious-bg: #3a2c12;
+
+  /* Title glow — follows the H1 gradient (pink → violet) */
+  --glow-main: var(--accent);
+  --glow-side: var(--complementary);
+  --p1-core: var(--accent);        --p1-halo: #ff8fbf;  /* hot pink */
+  --p2-core: #e5395f;              --p2-halo: #ff7d9c;  /* rose red */
+  --p3-core: var(--complementary); --p3-halo: #d8b4fe;  /* violet   */
 }
 
 * { box-sizing: border-box; }
@@ -52,9 +59,15 @@ body {
   padding: 32px;
 }
 
+.card__title {
+  position: relative;
+}
+
 h1 {
   font-family: "Vegan Style", -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
+  position: relative;
+  z-index: 1; /* paint above the glow layer */
   background: linear-gradient(90deg, var(--accent), var(--complementary));
   -webkit-background-clip: text;
   background-clip: text;
@@ -262,4 +275,165 @@ label.curious input[type="checkbox"] {
   padding: 12px;
   margin-bottom: 16px;
   font-size: 0.9rem;
+}
+
+
+/* ============================================================
+   Title glow — "CSS Magical Glow Effect" (codepen.io/cssguy/pen/VwKYZX),
+   adapted: standard animation syntax, site colors via variables,
+   duplicate rules merged, dead rules removed.
+   ============================================================ */
+
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  animation: glow 3s linear infinite alternate;
+}
+
+.particles {
+  position: absolute;
+  top: calc(50% - 50px);
+  left: calc(50% - 150px);
+  width: 300px;
+  height: 100px;
+}
+
+.rotate {
+  position: absolute;
+  top: calc(50% - 25px);
+  left: calc(50% - 25px);
+  width: 50px;
+  height: 50px;
+  animation: spin 20s linear infinite alternate;
+}
+
+/* Zero-size positioning helpers (angle -> size -> position -> pulse) */
+.angle,
+.size,
+.position,
+.pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.pulse {
+  animation: pulse 1.5s linear infinite alternate;
+}
+
+.particle {
+  position: absolute;
+  top: calc(50% - 8px);
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+
+@keyframes glow {
+  0% {
+    transform: rotate(0deg);
+    box-shadow: 0 0 60px 20px var(--glow-main),
+      25px 15px 50px 10px var(--glow-side),
+      -5px -25px 30px 5px var(--glow-side);
+  }
+  100% {
+    transform: rotate(5deg);
+    box-shadow: 0 0 90px 20px var(--glow-main),
+      35px 20px 40px 10px var(--glow-side),
+      -30px -30px 40px 5px var(--glow-side);
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes size {
+  from { transform: scale(0.2); }
+  to { transform: scale(0.6); }
+}
+
+@keyframes position {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(100px, 100px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(0.5); }
+}
+
+/* Hard color steps: each particle cycles pink -> rose -> violet.
+   The near-identical stops force an instant switch (as in the original pen). */
+@keyframes particle {
+  0% {
+    box-shadow: inset 0 0 20px 20px var(--p1-core),
+      0 0 50px 10px var(--p1-core),
+      inset 0 0 80px 80px var(--p1-halo);
+  }
+  33.33% {
+    box-shadow: inset 0 0 20px 20px var(--p1-core),
+      0 0 130px 10px var(--p1-core),
+      inset 0 0 50px 50px var(--p1-halo);
+  }
+  33.34% {
+    box-shadow: inset 0 0 20px 20px var(--p2-core),
+      0 0 50px 10px var(--p2-core),
+      inset 0 0 80px 80px var(--p2-halo);
+  }
+  66.66% {
+    box-shadow: inset 0 0 20px 20px var(--p2-core),
+      0 0 130px 10px var(--p2-core),
+      inset 0 0 50px 50px var(--p2-halo);
+  }
+  66.67% {
+    box-shadow: inset 0 0 20px 20px var(--p3-core),
+      0 0 50px 10px var(--p3-core),
+      inset 0 0 80px 80px var(--p3-halo);
+  }
+  100% {
+    box-shadow: inset 0 0 20px 20px var(--p3-core),
+      0 0 130px 10px var(--p3-core),
+      inset 0 0 50px 50px var(--p3-halo);
+  }
+}
+
+/* Each particle gets its own flight: staggered angles, sizes, timings. */
+.rotate .angle:nth-child(1) { animation: spin 10s steps(5) infinite; }
+.rotate .angle:nth-child(1) .size { animation: size 10s steps(5) infinite; }
+.rotate .angle:nth-child(1) .position { animation: position 2s linear infinite; }
+.rotate .angle:nth-child(1) .particle { animation: particle 6s linear infinite alternate; }
+
+.rotate .angle:nth-child(2) { animation: spin 4.95s steps(3) -1.65s infinite; }
+.rotate .angle:nth-child(2) .size { animation: size 4.95s steps(3) -1.65s infinite alternate; }
+.rotate .angle:nth-child(2) .position { animation: position 1.65s linear infinite; }
+.rotate .angle:nth-child(2) .particle { animation: particle 4.95s linear -3.3s infinite alternate; }
+
+.rotate .angle:nth-child(3) { animation: spin 13.76s steps(8) -6.88s infinite; }
+.rotate .angle:nth-child(3) .size { animation: size 6.88s steps(4) -5.16s infinite alternate; }
+.rotate .angle:nth-child(3) .position { animation: position 1.72s linear infinite; }
+.rotate .angle:nth-child(3) .particle { animation: particle 5.16s linear -1.72s infinite alternate; }
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .rotate,
+  .angle,
+  .size,
+  .position,
+  .pulse,
+  .particle {
+    animation: none;
+  }
 }
