@@ -262,13 +262,27 @@ function renderResults(matches, user1, user2) {
 
   const counts = { standard: 0, complementary: 0, 'give-take': 0 };
   for (const m of matches) counts[m.type]++;
-  const parts = [];
-  if (counts.standard > 0) parts.push(counts.standard + ' exact');
-  if (counts.complementary > 0) parts.push(counts.complementary + ' complementary');
-  if (counts['give-take'] > 0) parts.push(counts['give-take'] + ' give & take');
+
+  // "N matches — [X exact], [Y complementary], [Z Give & take]" — the
+  // breakdown reuses the row badges (only when the types are mixed).
+  const badgeDefs = [
+    [counts.standard, 'both-chose', ' exact'],
+    [counts.complementary, 'complementary', ' complementary'],
+    [counts['give-take'], 'give-take', ' Give & take'],
+  ].filter(([n]) => n > 0);
   summary.textContent =
     matches.length + (matches.length === 1 ? ' match' : ' matches') +
-    (parts.length > 1 ? ' — ' + parts.join(', ') : '');
+    (badgeDefs.length > 1 ? ' — ' : '');
+  if (badgeDefs.length > 1) {
+    for (let i = 0; i < badgeDefs.length; i++) {
+      if (i > 0) summary.appendChild(document.createTextNode(', '));
+      const [n, cls, suffix] = badgeDefs[i];
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + cls;
+      badge.textContent = n + suffix;
+      summary.appendChild(badge);
+    }
+  }
 
   for (const m of ordered) {
     const standard = m.type === 'standard';
