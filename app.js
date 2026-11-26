@@ -159,6 +159,28 @@ function renderPreferenceForm(formId) {
     groups.get(category).push(p);
   }
 
+  // Complementary pairing is symmetric (mirrors isComplementaryPair) and
+  // self-references don't count. Within each pair, the item that appears
+  // FIRST in the config gets "-start", the other "-end" — declaration
+  // direction alone can't tell the sides apart (pairs are declared in
+  // both directions).
+  const partnersOf = new Map(); // id -> Set of partner ids
+  for (const p of state.byId.values()) {
+    for (const c of p.complements || []) {
+      if (c === p.id) continue;
+      if (!partnersOf.has(p.id)) partnersOf.set(p.id, new Set());
+      if (!partnersOf.has(c)) partnersOf.set(c, new Set());
+      partnersOf.get(p.id).add(c);
+      partnersOf.get(c).add(p.id);
+    }
+  }
+  const compClass = new Map(); // id -> 'start' | 'end' (config order)
+  for (const p of state.byId.values()) {
+    const partners = partnersOf.get(p.id);
+    if (!partners) continue;
+    compClass.set(p.id, [...partners].some((q) => compClass.has(q)) ? 'end' : 'start');
+  }
+
   form.innerHTML = '';
   for (const [category, prefs] of groups) {
     const fieldset = document.createElement('fieldset');
@@ -166,6 +188,9 @@ function renderPreferenceForm(formId) {
     for (const p of prefs) {
       const row = document.createElement('div');
       row.className = 'pref-row';
+      if (compClass.has(p.id)) {
+        row.classList.add('pref-row--complementary-' + compClass.get(p.id));
+      }
 
       const label = document.createElement('label');
       label.className = 'pref';

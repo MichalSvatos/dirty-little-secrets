@@ -174,13 +174,35 @@ form legend {
 }
 
 .pref-row {
+  --_connectorColor: var(--accent-dark);
   display: flex;
   flex-direction: column;
+  position: relative;
 
   @media (min-width: 768px) {
     flex-direction: row;
     justify-content: space-between;
   }
+}
+
+.pref-row + .pref-row {
+  margin-top: .125rem;
+}
+
+.pref-row--complementary-start label.pref::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(30% 300% at 0% -200%, var(--_connectorColor) 0%, transparent);
+  z-index: -1;
+}
+
+.pref-row--complementary-end label.pref::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(50% 300% at 0% 300%, var(--_connectorColor) 0%, transparent);
+  z-index: -1;
 }
 
 label.pref {
@@ -190,10 +212,14 @@ label.pref {
   padding: 6px 12px;
   cursor: pointer;
   border-radius: 6px;
-  width: 70%;
-  transition: background var(--transition-timing) ease-in-out;
+  transition: background 100ms ease-in-out;
   border-radius: 100vmax;
   position: relative;
+  overflow: hidden;
+
+  @media (min-width: 768px) {
+    width: 70%;
+  }
 }
 
 label.pref:hover {
@@ -406,7 +432,6 @@ label.curious input[type="checkbox"] {
   color: #fff;
 }
 .badge.curious {
-  background: var(--curious-bg);
   color: var(--curious);
   display: flex;
   gap: .25rem;
