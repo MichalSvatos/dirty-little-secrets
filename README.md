@@ -11,6 +11,10 @@ A tiny two-user preference-matching demo:
 Each checked preference reveals an optional **"curious to try"** sub-checkbox
 as an extra parameter of the choice. Each player can optionally enter a
 **name**, which is shown in the results in place of "Player 1"/"Player 2".
+
+Each player can also tick **"Spill my secrets"**: their "curious to try"
+picks then appear in the results as **"X's secret"** rows even when they
+don't match, grouped by category after that category's matches.
 Both match types appear in the results: exact matches as **"Both chose"**
 rows and complementary opposites (e.g. giving ↔ receiving a massage) as
 **"Complementary"** rows. When *both* players check *both* sides of an
@@ -99,4 +103,6 @@ All three match types are computed, covered by `matches.test.js`, and shown
 in the results ("Both chose", "Complementary", "Give & take"). Selections are
 collected as
 `{ id, curious }` objects, where `curious` is the "curious to try" flag;
-the flag is display-only and does not affect matching.
+the flag is display-only and does not affect matching. "Spill my secrets"
+is likewise display-only: it only controls whether a player's curious
+picks show up in the results when they don't match.

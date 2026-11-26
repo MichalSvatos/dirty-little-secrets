@@ -131,7 +131,7 @@ async function loadConfig() {
  * App state + screens
  * ------------------------------------------------------------ */
 
-// Each player: { name: string|null, selections: [{ id, curious }] }
+// Each player: { name: string|null, spill: boolean, selections: [{ id, curious }] }
 const state = { byId: new Map(), user1: null, user2: null };
 
 const SCREENS = ['user1', 'waiting', 'user2', 'results'];
@@ -247,14 +247,16 @@ function readName(inputId) {
 }
 
 function resetForms() {
-  for (const [formId, nameInputId] of [
-    ['user1-form', 'user1-name'],
-    ['user2-form', 'user2-name'],
+  for (const [formId, nameInputId, spillId] of [
+    ['user1-form', 'user1-name', 'user1-spill'],
+    ['user2-form', 'user2-name', 'user2-spill'],
   ]) {
     const form = document.getElementById(formId);
     form.reset();
-    // The name inputs live outside the forms, so clear them explicitly.
+    // The name input and spill toggle live outside the forms, so clear
+    // them explicitly.
     document.getElementById(nameInputId).value = '';
+    document.getElementById(spillId).checked = false;
     // form.reset() leaves revealed "curious" rows visible — hide them again.
     form.querySelectorAll('label.curious').forEach((el) => {
       el.classList.add('hidden');
@@ -272,7 +274,25 @@ function renderResults(matches, user1, user2) {
   const name1 = user1.name || 'Player 1';
   const name2 = user2.name || 'Player 2';
 
-  if (matches.length === 0) {
+  // Spilled secrets: for each player who opted in, every "curious to try"
+  // pick that did NOT produce a match becomes its own row in the list.
+  const matchedIds = new Set();
+  for (const m of matches) for (const p of m.preferences) matchedIds.add(p.id);
+  const spills = [];
+  for (const [user, name, player] of [
+    [user1, name1, 'player1'],
+    [user2, name2, 'player2'],
+  ]) {
+    if (!user.spill) continue;
+    for (const s of user.selections) {
+      if (!s.curious || matchedIds.has(s.id)) continue;
+      const pref = state.byId.get(s.id);
+      if (!pref) continue;
+      spills.push({ pref, name, player });
+    }
+  }
+
+  if (matches.length === 0 && spills.length === 0) {
     summary.textContent = 'No matches this time.';
     const p = document.createElement('p');
     p.className = 'no-matches';
@@ -281,10 +301,18 @@ function renderResults(matches, user1, user2) {
     return;
   }
 
+  // Every row in the list: real matches first, spilled secrets last.
+  const rows = [
+    ...matches.map((m) => ({ kind: 'match', m })),
+    ...spills.map((sp) => ({ kind: 'spill', ...sp })),
+  ];
+
   // Grouped by category (config order); within a category: exact matches
-  // first, complementary pairs after, give & take last.
-  const rank = { standard: 0, complementary: 1, 'give-take': 2 };
-  const categoryOf = (m) => m.preferences[0].category || 'General';
+  // first, complementary pairs after, give & take, spilled secrets last.
+  const rank = { standard: 0, complementary: 1, 'give-take': 2, spill: 3 };
+  const categoryOf = (r) =>
+    (r.kind === 'match' ? r.m.preferences[0] : r.pref).category || 'General';
+  const rankOf = (r) => (r.kind === 'match' ? rank[r.m.type] : rank.spill);
 
   // Category order follows the config; falls back to first-seen order.
   const configCats = [];
@@ -293,16 +321,16 @@ function renderResults(matches, user1, user2) {
     if (!configCats.includes(cat)) configCats.push(cat);
   }
   if (configCats.length === 0) {
-    for (const m of matches) {
-      const cat = categoryOf(m);
+    for (const r of rows) {
+      const cat = categoryOf(r);
       if (!configCats.includes(cat)) configCats.push(cat);
     }
   }
   const ordered = configCats
-    .filter((cat) => matches.some((m) => categoryOf(m) === cat))
+    .filter((cat) => rows.some((r) => categoryOf(r) === cat))
     .flatMap((cat) =>
-      matches.filter((m) => categoryOf(m) === cat)
-             .sort((a, b) => rank[a.type] - rank[b.type])
+      rows.filter((r) => categoryOf(r) === cat)
+          .sort((a, b) => rankOf(a) - rankOf(b))
     );
 
   // Each category gets its own header + <ul> (see .match-group).
@@ -319,9 +347,13 @@ function renderResults(matches, user1, user2) {
     [counts.complementary, 'complementary', ' complementary'],
     [counts['give-take'], 'give-take', ' Give & take'],
   ].filter(([n]) => n > 0);
-  summary.textContent =
-    matches.length + (matches.length === 1 ? ' match' : ' matches') +
-    (badgeDefs.length > 1 ? ' — ' : '');
+  if (matches.length > 0) {
+    summary.textContent =
+      matches.length + (matches.length === 1 ? ' match' : ' matches') +
+      (badgeDefs.length > 1 ? ' — ' : '');
+  } else {
+    summary.textContent = 'No matches this time.';
+  }
   if (badgeDefs.length > 1) {
     for (let i = 0; i < badgeDefs.length; i++) {
       if (i > 0) summary.appendChild(document.createTextNode(', '));
@@ -333,8 +365,8 @@ function renderResults(matches, user1, user2) {
     }
   }
 
-  for (const m of ordered) {
-    const cat = categoryOf(m);
+  for (const r of ordered) {
+    const cat = categoryOf(r);
     if (cat !== lastCat) {
       // New category: header + its own <ul>.
       const header = document.createElement('h3');
@@ -348,9 +380,32 @@ function renderResults(matches, user1, user2) {
       lastCat = cat;
     }
 
-    const standard = m.type === 'standard';
     const li = document.createElement('li');
     li.className = 'match';
+
+    if (r.kind === 'spill') {
+      // Spilled secret: the label + a badge naming the player who shared it.
+      li.classList.add('match--spill');
+      const head = document.createElement('div');
+      head.className = 'match-head';
+      const text = document.createElement('span');
+      text.className = 'match-text';
+      text.textContent = r.pref.label;
+      const badge = document.createElement('span');
+      badge.className = 'badge spilled';
+      // Static structure + escaped name — safe for innerHTML.
+      badge.innerHTML =
+        '<span class="arrow">🔥</span> <span>' +
+        escapeHtml(r.name) + '&rsquo;s secret</span>';
+      head.appendChild(text);
+      head.appendChild(badge);
+      li.appendChild(head);
+      group.appendChild(li);
+      continue;
+    }
+
+    const m = r.m;
+    const standard = m.type === 'standard';
 
     // Head row: badge + the match text.
     const head = document.createElement('div');
@@ -404,19 +459,20 @@ function renderResults(matches, user1, user2) {
     // "Curious to try" badge per player. For complementary and give-take
     // matches each player's flag belongs to their own side(s) of the pair;
     // give-take counts if either of a player's sides is flagged.
-    const curiousFor = (sel) => {
+    const curiousFor = (sel, side) => {
       if (m.type === 'give-take') {
         return m.preferences.some((p) => {
           const s = sel.get(p.id);
           return !!(s && s.curious);
         });
       }
-      const s = sel.get(standard ? m.preferences[0].id : m.preferences[1].id);
+      // Complementary: side 0 is player 1's pick, side 1 player 2's.
+      const s = sel.get(standard ? m.preferences[0].id : m.preferences[side].id);
       return !!(s && s.curious);
     };
     const curious = [];
-    if (curiousFor(sel1)) curious.push({ name: name1, player: 'player1' });
-    if (curiousFor(sel2)) curious.push({ name: name2, player: 'player2' });
+    if (curiousFor(sel1, 0)) curious.push({ name: name1, player: 'player1' });
+    if (curiousFor(sel2, 1)) curious.push({ name: name2, player: 'player2' });
     if (curious.length > 0) {
       const tagRow = document.createElement('div');
       tagRow.className = 'match-tags';
@@ -444,6 +500,7 @@ function wireUp() {
     e.preventDefault();
     state.user1 = {
       name: readName('user1-name'),
+      spill: document.getElementById('user1-spill').checked,
       selections: collectSelection('user1-form'),
     };
     showScreen('waiting');
@@ -459,6 +516,7 @@ function wireUp() {
     e.preventDefault();
     state.user2 = {
       name: readName('user2-name'),
+      spill: document.getElementById('user2-spill').checked,
       selections: collectSelection('user2-form'),
     };
     renderResults(

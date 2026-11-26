@@ -56,6 +56,21 @@
     <section id="screen-user1" class="screen">
       <h2>Player One&nbsp; - pick your poisons</h2>
       <form id="user1-form"></form>
+      <!-- Also outside the form, like the name input: it's a per-player
+           flag, not a preference, so the form's submit/reset must not
+           treat it as one. -->
+      <div class="spill-row">
+        <div class="flame-container">
+          <div class="flame-base"></div>
+          <div class="flame-flicker"></div>
+        </div>
+        <label>
+          <input id="user1-spill" type="checkbox">
+          <span class="spill-flame">🔥</span>
+          Spill my secrets
+        </label>
+        <span class="spill-desc">Your "curious to try" picks will appear on the results screen, even when they don't match.</span>
+      </div>
       <!-- Kept OUTSIDE the form on purpose: pressing Enter in a text input
            only submits its own form, so the name can't trigger an early submit. -->
       <div class="name-row">
@@ -81,6 +96,19 @@
     <section id="screen-user2" class="screen hidden">
       <h2>Player Two&nbsp; - pick your poisons</h2>
       <form id="user2-form"></form>
+      <!-- Same as above: spill toggle + name live outside the form. -->
+      <div class="spill-row">
+        <div class="flame-container">
+          <div class="flame-base"></div>
+          <div class="flame-flicker"></div>
+        </div>
+        <label>
+          <input id="user2-spill" type="checkbox">
+          <span class="spill-flame">🔥</span>
+          Spill my secrets
+        </label>
+        <span class="spill-desc">Your "curious to try" picks will appear on the results screen, even when they don't match.</span>
+      </div>
       <!-- Same as above: name input lives outside the form so Enter can't
            submit it prematurely. -->
       <div class="name-row">

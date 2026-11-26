@@ -81,6 +81,7 @@ h1 {
   text-align: center;
   font-weight: 400;
   font-size: 2.7rem;
+  line-height: 1.8;
 }
 .tagline {
   margin: 0 0 24px;
@@ -135,7 +136,19 @@ form fieldset {
   border-radius: 8px;
   margin: 0 0 12px;
   padding: 12px 16px;
+  transition: border-color var(--transition-timing) ease-in-out;
+  text-shadow: none;
 }
+
+form fieldset:hover {
+  border-color: var(--accent-dark);
+}
+
+form fieldset:hover legend {
+  color: var(--ink);
+  text-shadow: 0 0 15px var(--complementary), 0 0 2px var(--curious);
+}
+
 form legend {
   font-size: 0.8rem;
   font-weight: 600;
@@ -143,6 +156,7 @@ form legend {
   letter-spacing: 0.05em;
   color: var(--muted);
   padding: 0 1rem;
+  transition: text-shadow var(--transition-timing) ease-in-out, color var(--transition-timing) ease-in-out;
 }
 
 /* Optional player-name input */
@@ -157,20 +171,138 @@ form legend {
   font-weight: 600;
   margin-bottom: 6px;
 }
+
 .name-row .optional { color: var(--muted); font-weight: 400; }
+
 .name-row input {
   font: inherit;
   width: 100%;
   max-width: 320px;
   padding: 8px 12px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: .5rem;
   background: #150c12;
   color: var(--ink);
 }
 .name-row input:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* "Spill my secrets" toggle — outside the form, like the name input */
+.spill-row {
+  margin: 2rem 0 0 0;
+  padding: 12px 16px;
+  border-radius: .5rem;
+  border: 1px solid var(--curious-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.spill-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--curious);
+  z-index: 1;
+  position: relative;
+  transition: color 200ms ease-in-out;
+  text-transform: uppercase;
+}
+
+.spill-row label:hover {
+  color: #fff;
+}
+
+.spill-row input[type="checkbox"] {
+  accent-color: var(--curious);
+  width: 1.125rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  appearance: none;
+}
+
+.spill-row .spill-flame {
+  filter: saturate(0) brightness(.9) invert(.2);
+  font-size: 1.125rem;
+  transition: filter 100ms ease-in-out, text-shadow var(--transition-timing) ease-in-out;
+  text-shadow: none;
+  position: absolute;
+}
+
+.spill-row input[type="checkbox"]:checked + .spill-flame {
+  filter: none;
+  text-shadow: 0 0 3px var(--curious), 0 -5px 10px var(--curious), 0 -5px 15px #ff0000;
+  animation: spillFlameGlow 550ms infinite alternate;
+}
+
+.spill-row:has(input[type="checkbox"]:checked) .flame-container {
+  opacity: 1;
+}
+
+.flame-container {
+  --_flame-bg-opacity: 0.5;
+  --_flame-bg-scale: 1.5;
+  --_flame-bg-rotation: 0deg;
+  --_flame-speed: 1s;
+  --_flame-bg-blur: 0px;
+  filter: blur(var(--_flame-bg-blur)) opacity(var(--_flame-bg-opacity)) !important;
+  transform: scale(var(--_flame-bg-scale)) rotate(var(--_flame-bg-rotation)) !important;
+  transform-origin: right !important;
+  transition: filter 0.2s ease, transform 0.2s ease, opacity 0.2s ease-in-out;
+  position: absolute;
+  inset: 0;
+  background: #090000;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.flame-base {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 90%, #7f1d1d, transparent 70%);
+}
+
+.flame-flicker {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 80%, #f97316 0%, #b91c1c 30%, transparent 70%);
+  mix-blend-mode: screen;
+  filter: blur(30px);
+  animation: flame-flicker-anim var(--_flame-speed) infinite ease-in-out alternate;
+}
+
+@keyframes flame-flicker-anim {
+  0% { transform: scale(1) translate(0, 0); opacity: 0.8; }
+  50% { transform: scale(1.1) translate(2%, -3%) rotate(2deg); opacity: 0.95; }
+  100% { transform: scale(0.95) translate(-1%, 2%) rotate(-1deg); opacity: 0.75; }
+}
+
+@keyframes spillFlameGlow {
+  0% {
+    text-shadow: 0 0 3px var(--curious), 0 -5px 5px rgba(251, 191, 36, 31%), 0 -5px 1px #ff0000;
+  }
+  100% {
+    text-shadow: 0 0 3px var(--curious), 0 -5px 6px var(--curious), 0 -5px 1px #ff0000;
+  }
+}
+
+.spill-row .spill-desc {
+  display: block;
+  color: var(--muted);
+  margin-top: .25rem;
+  z-index: 1;
+  position: relative;
+}
+
+.spill-row:has(input[type="checkbox"]:checked) .spill-desc {
+  color: #fff;
 }
 
 .pref-row {
@@ -211,8 +343,7 @@ label.pref {
   gap: 10px;
   padding: 6px 12px;
   cursor: pointer;
-  border-radius: 6px;
-  transition: background 100ms ease-in-out;
+  border-radius: .5rem;
   border-radius: 100vmax;
   position: relative;
   overflow: hidden;
@@ -399,16 +530,72 @@ label.curious input[type="checkbox"] {
 }
 
 .match {
-  padding: .63rem .75rem;
+  padding: .75rem 1rem;
   border: 1px solid var(--line);
   border-radius: 1.5rem;
   margin-bottom: .5rem;
   background: var(--card);
+  position: relative;
 }
 .match-head { display: flex; align-items: center; gap: 10px; }
 .match-text { flex: 1; }
 .match-text:last-child { text-align: right; }
 .match-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; justify-content: space-between;}
+
+.match.match--spill {
+    border-color: var(--curious-bg);
+    background: linear-gradient(90deg, transparent, var(--curious-bg), transparent);
+    cursor: help;
+}
+
+.match.match--spill .match-text {
+  color: var(--curious);
+  filter: blur(4px);
+  transition: filter var(--transition-timing) ease-in-out;
+}
+
+.match.match--spill:hover .match-text {
+  filter: blur(0);
+}
+
+/* Touch devices have no hover — never leave the secret unreadable. */
+@media (hover: none) {
+  .match.match--spill .match-text {
+    filter: none;
+  }
+}
+
+.match.match--spill::before,
+.match.match--spill::after {
+  content: "";
+  width: .25rem;
+  height: .25rem;
+  border-radius: 50%;
+  display: block;
+  box-shadow: 0 -25px 0 0 var(--curious), 25px 0 0 0 var(--curious), 0 25px 0 0 var(--curious), -25px 0 0 0 var(--curious), 12px -13px 0 0 var(--curious), 25px 25px 0 0 var(--curious), -13px 12px 0 0 var(--curious), -25px -25px 0 0 var(--curious);
+  left: 3rem;
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  scale: 0;
+  opacity: 1;
+  rotate: 0deg;
+  transition: scale 350ms ease-in-out, opacity 350ms ease-in-out, rotate 450ms ease-in-out;
+}
+
+.match.match--spill::after {
+  width: .125rem;
+  height: .125rem;
+  transform: rotate(112deg);
+}
+
+.match.match--spill:hover::before,
+.match.match--spill:hover::after {
+  scale: 1;
+  opacity: 0;
+  rotate: 180deg;
+}
+
 .badge {
   font-size: 0.7rem;
   font-weight: 700;
@@ -436,6 +623,12 @@ label.curious input[type="checkbox"] {
   display: flex;
   gap: .25rem;
   flex-direction: row;
+}
+
+/* Spilled secret: a player's curious pick revealed without a matching pick. */
+.badge.spilled {
+  background: var(--curious-bg);
+  color: var(--curious);
 }
 
 .badge.curious.player2 {
