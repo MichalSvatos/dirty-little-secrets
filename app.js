@@ -529,6 +529,8 @@ function wireUp() {
       state.user2
     );
     showScreen('results');
+    // Results replace the long form below the fold — jump back to the top.
+    window.scrollTo(0, 0);
   });
 
   // Results: start over.
