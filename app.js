@@ -290,16 +290,16 @@ function renderResults(matches, user1, user2) {
     const s1 = sel1.get(m.preferences[0].id);
     const s2 = sel2.get(standard ? m.preferences[0].id : m.preferences[1].id);
     const curious = [];
-    if (s1 && s1.curious) curious.push(name1);
-    if (s2 && s2.curious) curious.push(name2);
+    if (s1 && s1.curious) curious.push({ name: name1, player: 'player1' });
+    if (s2 && s2.curious) curious.push({ name: name2, player: 'player2' });
     if (curious.length > 0) {
       const tagRow = document.createElement('div');
       tagRow.className = 'match-tags';
-      for (const player of curious) {
+      for (const c of curious) {
         const tag = document.createElement('span');
-        tag.className = 'badge curious';
+        tag.className = 'badge curious ' + c.player;
         // Name is user input — escape it before interpolating into innerHTML.
-        tag.innerHTML = '<span>🔥</span> ' + escapeHtml(player) + ' is curious to try';
+        tag.innerHTML = '<span>🔥</span> ' + escapeHtml(c.name) + ' is curious to try';
         tagRow.appendChild(tag);
       }
       li.appendChild(tagRow);

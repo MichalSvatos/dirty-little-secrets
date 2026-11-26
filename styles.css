@@ -393,14 +393,10 @@ label.curious input[type="checkbox"] {
   flex-direction: row;
 }
 
-.badge.curious + .badge.curious {
+.badge.curious.player2 {
   flex-direction: row-reverse;
-
-  @media (max-width: 767px) {
-    margin-left: auto;
-  }
+  margin-left: auto;
 }
-
 
 .badge:not(.curious) span:not(.arrow) {
   @media (max-width: 767px) {
