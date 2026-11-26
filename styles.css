@@ -118,7 +118,14 @@ h1 {
   z-index: -1;
 }
 
-h2 { font-size: 1.2rem; margin: 0 0 16px; }
+h2 {
+  font-size: 1.5rem;
+  margin: 3rem 0 1rem 0;
+  font-family: "Vegan Style", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  color: var(--accent);
+  text-align: center;
+}
 
 .hidden { display: none; }
 
@@ -135,11 +142,15 @@ form legend {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
-  padding: 0 16px;
+  padding: 0 1rem;
 }
 
 /* Optional player-name input */
-.name-row { margin: 0; }
+.name-row {
+  margin: 2rem 0 0 0;
+  text-align: center;
+}
+
 .name-row label {
   display: block;
   font-size: 0.9rem;
@@ -197,6 +208,11 @@ label.pref input[type="checkbox"] {
   clip-path: shape(from 50% 91%,line to 90% 50%,arc to 50% 9%  of 1%,arc to 10% 50% of 1%);
   background-color: var(--line);
   transition: background-color var(--transition-timing) ease-in-out;
+  translate: 0 1px;
+}
+
+label.pref:hover input[type="checkbox"] {
+  background-color: var(--card);
 }
 
 label.pref input[type="checkbox"]:checked {
@@ -253,7 +269,7 @@ label.pref input:checked ~ .sparkles::before,
 label.pref input:checked ~ .sparkles::after {
   width: 0;
   height: 0;
-  transition: width 300ms 400ms, height 300ms 400ms;
+  transition: width 100ms 400ms, height 100ms 400ms;
 }
 
 @keyframes spread {
@@ -304,7 +320,12 @@ label.curious input[type="checkbox"] {
   display: none;
 }
 
-.actions { margin-top: 20px; display: flex; gap: 12px; }
+.actions {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
+  gap: .75rem;
+}
 
 .btn {
   font: inherit;
@@ -324,10 +345,17 @@ label.curious input[type="checkbox"] {
 }
 .btn.primary:hover { background: var(--accent-dark); }
 
-.waiting-note { color: var(--muted); }
+.waiting-note {
+  color: var(--muted);
+  text-align: center;
+}
 
 /* Results */
-.summary { color: var(--muted); margin: 0 0 16px; }
+.summary {
+  color: var(--muted);
+  margin: 0 0 1rem;
+  text-align: center;
+}
 
 #match-list { list-style: none; margin: 0; padding: 0; }
 .match {
@@ -403,7 +431,6 @@ label.curious input[type="checkbox"] {
   font-size: 0.9rem;
 }
 
-
 /* ============================================================
    Title glow — "CSS Magical Glow Effect" (codepen.io/cssguy/pen/VwKYZX),
    adapted: standard animation syntax, site colors via variables,
@@ -457,7 +484,6 @@ label.curious input[type="checkbox"] {
   height: 16px;
   border-radius: 50%;
 }
-
 
 @keyframes glow {
   0% {
