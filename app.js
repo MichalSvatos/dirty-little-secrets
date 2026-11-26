@@ -144,7 +144,7 @@ function renderPreferenceForm(formId) {
       label.className = 'pref';
       label.innerHTML =
         '<input type="checkbox" value="' + escapeHtml(p.id) + '"> ' +
-        '<span>' + escapeHtml(p.label) + '</span>';
+        '<span class="sparkles"></span><span class="text">' + escapeHtml(p.label) + '</span>';
 
       // "Curious to try" — revealed only after the preference is checked.
       const curious = document.createElement('label');

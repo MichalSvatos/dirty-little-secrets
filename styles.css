@@ -182,6 +182,7 @@ label.pref {
   width: 70%;
   transition: background var(--transition-timing) ease-in-out;
   border-radius: 100vmax;
+  position: relative;
 }
 
 label.pref:hover {
@@ -189,17 +190,13 @@ label.pref:hover {
 }
 
 label.pref input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--accent);
-  flex-shrink: 0;
-
-  appearance: none;
-  background-color: var(--line);
+  width: 1.125rem;
   height: 1.15rem;
-  aspect-ratio: 1;
+  flex-shrink: 0;
+  appearance: none;
   clip-path: shape(from 50% 91%,line to 90% 50%,arc to 50% 9%  of 1%,arc to 10% 50% of 1%);
   background-color: var(--line);
+  transition: background-color var(--transition-timing) ease-in-out;
 }
 
 label.pref input[type="checkbox"]:checked {
@@ -213,6 +210,61 @@ label.pref input[type="checkbox"]:checked {
      radial-gradient(at 70% 31%,#000 29%,#0000 30%),
      radial-gradient(at 30% 31%,#000 29%,#0000 30%),
      conic-gradient(#000 0 0) bottom/100% 50% no-repeat;
+  }
+}
+
+/* Sparks animation */
+label.pref .sparkles {
+  position: absolute;
+  left: 1.55rem;
+  transform: scale(0);
+}
+
+label.pref .sparkles::before,
+label.pref .sparkles::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 -25px 0 0 var(--accent),
+    25px 0 0 0 var(--standard),
+    0 25px 0 0 var(--accent),
+    -25px 0 0 0 var(--accent-dark),
+    12px -13px 0 0 var(--accent),
+    25px 25px 0 0 var(--accent-dark),
+    -13px 12px 0 0 var(--accent),
+    -25px -25px 0 0 var(--accent);
+  border-radius: 50%;
+  z-index: 10;
+}
+
+label.pref .sparkles::after {
+  width: 2px;
+  height: 2px;
+  transform: rotate(112deg);
+}
+
+label.pref input:checked ~ .sparkles {
+  animation: spread 2s forwards;
+}
+
+label.pref input:checked ~ .sparkles::before,
+label.pref input:checked ~ .sparkles::after {
+  width: 0;
+  height: 0;
+  transition: width 300ms 400ms, height 300ms 400ms;
+}
+
+@keyframes spread {
+  0%, 10% {
+    transform: scale(0);
+  }
+  25% {
+    transform: scale(1.2) rotate(40deg);
+  }
+  50% {
+    transform: scale(1.2) skewX(-25deg);
   }
 }
 
