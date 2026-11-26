@@ -39,9 +39,36 @@ assert.deepStrictEqual(types(m), ['complementary']);
 m = computeMatches(['night_owl'], ['early_bird'], byId);
 assert.deepStrictEqual(types(m), ['complementary']);
 
-// 5. Both pick both ends of a pair: 2 standard + 1 complementary (no dupes).
+// 5. Both pick both ends of a pair: one "give-take" match — the pair's
+//    two standards + its complementary collapse into a single row.
 m = computeMatches(['massage_give', 'massage_receive'], ['massage_give', 'massage_receive'], byId);
-assert.deepStrictEqual(types(m).sort(), ['complementary', 'standard', 'standard']);
+assert.deepStrictEqual(types(m), ['give-take']);
+assert.deepStrictEqual(
+  m[0].preferences.map((p) => p.id),
+  ['massage_give', 'massage_receive']
+);
+
+// 5b. Only ONE player picks both ends -> still standard + complementary.
+m = computeMatches(['massage_give', 'massage_receive'], ['massage_give'], byId);
+assert.deepStrictEqual(types(m).sort(), ['complementary', 'standard']);
+m = computeMatches(['massage_give'], ['massage_give', 'massage_receive'], byId);
+assert.deepStrictEqual(types(m).sort(), ['complementary', 'standard']);
+
+// 5c. Give-take coexists with unrelated matches.
+m = computeMatches(
+  ['massage_give', 'massage_receive', 'cooker'],
+  ['massage_give', 'massage_receive', 'cooker'],
+  byId
+);
+assert.deepStrictEqual(types(m).sort(), ['give-take', 'standard']);
+
+// 5d. Two give-take pairs at once.
+m = computeMatches(
+  ['massage_give', 'massage_receive', 'early_bird', 'night_owl'],
+  ['massage_give', 'massage_receive', 'early_bird', 'night_owl'],
+  byId
+);
+assert.deepStrictEqual(types(m).sort(), ['give-take', 'give-take']);
 
 // 6. No overlap -> no matches.
 assert.strictEqual(computeMatches(['cooker'], ['early_bird'], byId).length, 0);

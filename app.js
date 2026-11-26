@@ -28,14 +28,19 @@ function isComplementaryPair(a, b) {
  * @param {string[]} user1Ids ids selected by user 1
  * @param {string[]} user2Ids ids selected by user 2
  * @param {Map<string, object>} byId preference id -> definition
- * @returns {Array<{type: 'standard'|'complementary', preferences: object[]}>}
+ * @returns {Array<{type: 'standard'|'complementary'|'give-take', preferences: object[]}>}
  *   - standard:      both users picked the same preference
  *   - complementary: the users picked a configured opposite pair
+ *   - give-take:     both users picked BOTH sides of an opposite pair;
+ *                    the pair's standard + complementary matches collapse
+ *                    into this single row
  */
 function computeMatches(user1Ids, user2Ids, byId) {
+  const user1Set = new Set(user1Ids);
   const user2Set = new Set(user2Ids);
   const matches = [];
   const seenPairs = new Set(); // dedupes pairs declared in both directions
+  const giveTakePairs = []; // [pref, pref2] — both users picked both sides
 
   for (const id of user1Ids) {
     const pref = byId.get(id);
@@ -54,13 +59,35 @@ function computeMatches(user1Ids, user2Ids, byId) {
       seenPairs.add(pairKey);
 
       const pref2 = byId.get(id2);
-      if (pref2 && isComplementaryPair(pref, pref2)) {
+      if (!pref2 || !isComplementaryPair(pref, pref2)) continue;
+
+      // Give & take: both users picked both sides of the pair, so the
+      // pair's two standard matches are implied — collapse the whole
+      // pair into one row instead.
+      if (user1Set.has(id2) && user2Set.has(id)) {
+        giveTakePairs.push([pref, pref2]);
+      } else {
         matches.push({
           type: 'complementary',
           preferences: [pref, pref2],
         });
       }
     }
+  }
+
+  if (giveTakePairs.length > 0) {
+    const giveTakeIds = new Set();
+    for (const [a, b] of giveTakePairs) {
+      giveTakeIds.add(a.id);
+      giveTakeIds.add(b.id);
+    }
+    const kept = matches.filter(
+      (m) => !(m.type === 'standard' && giveTakeIds.has(m.preferences[0].id))
+    );
+    for (const [a, b] of giveTakePairs) {
+      kept.push({ type: 'give-take', preferences: [a, b] });
+    }
+    return kept;
   }
   return matches;
 }
@@ -229,18 +256,19 @@ function renderResults(matches, user1, user2) {
     return;
   }
 
-  // Exact matches first, complementary pairs after.
-  const ordered = [...matches].sort(
-    (a, b) => (a.type === 'standard' ? 0 : 1) - (b.type === 'standard' ? 0 : 1)
-  );
+  // Exact matches first, complementary pairs after, give & take last.
+  const rank = { standard: 0, complementary: 1, 'give-take': 2 };
+  const ordered = [...matches].sort((a, b) => rank[a.type] - rank[b.type]);
 
-  const exactCount = matches.filter((m) => m.type === 'standard').length;
-  const compCount = matches.length - exactCount;
+  const counts = { standard: 0, complementary: 0, 'give-take': 0 };
+  for (const m of matches) counts[m.type]++;
+  const parts = [];
+  if (counts.standard > 0) parts.push(counts.standard + ' exact');
+  if (counts.complementary > 0) parts.push(counts.complementary + ' complementary');
+  if (counts['give-take'] > 0) parts.push(counts['give-take'] + ' give & take');
   summary.textContent =
     matches.length + (matches.length === 1 ? ' match' : ' matches') +
-    (compCount > 0
-      ? ' — ' + exactCount + ' exact, ' + compCount + ' complementary'
-      : '');
+    (parts.length > 1 ? ' — ' + parts.join(', ') : '');
 
   for (const m of ordered) {
     const standard = m.type === 'standard';
@@ -251,13 +279,24 @@ function renderResults(matches, user1, user2) {
     const head = document.createElement('div');
     head.className = 'match-head';
 
+    const badgeKind = {
+      standard: { className: 'both-chose', label: 'Both chose' },
+      complementary: { className: 'complementary', label: 'Complementary' },
+      'give-take': { className: 'give-take', label: 'Give &amp; take' },
+    }[m.type];
+
     const badge = document.createElement('span');
-    badge.className = 'badge ' + (standard ? 'both-chose' : 'complementary');
+    badge.className = 'badge ' + badgeKind.className;
     // Static markup (arrow icon + label) — no user data, so innerHTML is safe.
-    badge.innerHTML =
-      '<span class="arrow">&#8596;</span> <span>' +
-      (standard ? 'Both chose' : 'Complementary') +
-      '</span>';
+    if (badgeKind.className === 'give-take') {
+      badge.innerHTML =
+        '<span class="arrow">&#8635; &#8634;</span> <span>' + badgeKind.label + '</span>';
+
+    } else {
+      badge.innerHTML =
+        '<span class="arrow">&#8596;</span> <span>' + badgeKind.label + '</span>';
+
+    }
 
     const text = document.createElement('span');
     text.className = 'match-text';
@@ -285,13 +324,22 @@ function renderResults(matches, user1, user2) {
     }
     li.appendChild(head);
 
-    // "Curious to try" badge per player. For complementary matches each
-    // player's flag belongs to their own side of the pair.
-    const s1 = sel1.get(m.preferences[0].id);
-    const s2 = sel2.get(standard ? m.preferences[0].id : m.preferences[1].id);
+    // "Curious to try" badge per player. For complementary and give-take
+    // matches each player's flag belongs to their own side(s) of the pair;
+    // give-take counts if either of a player's sides is flagged.
+    const curiousFor = (sel) => {
+      if (m.type === 'give-take') {
+        return m.preferences.some((p) => {
+          const s = sel.get(p.id);
+          return !!(s && s.curious);
+        });
+      }
+      const s = sel.get(standard ? m.preferences[0].id : m.preferences[1].id);
+      return !!(s && s.curious);
+    };
     const curious = [];
-    if (s1 && s1.curious) curious.push({ name: name1, player: 'player1' });
-    if (s2 && s2.curious) curious.push({ name: name2, player: 'player2' });
+    if (curiousFor(sel1)) curious.push({ name: name1, player: 'player1' });
+    if (curiousFor(sel2)) curious.push({ name: name2, player: 'player2' });
     if (curious.length > 0) {
       const tagRow = document.createElement('div');
       tagRow.className = 'match-tags';

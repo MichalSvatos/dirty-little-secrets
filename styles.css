@@ -385,6 +385,12 @@ label.curious input[type="checkbox"] {
 }
 
 .badge.complementary { background: var(--complementary-bg); color: var(--complementary); }
+
+/* Top tier: both players picked both sides of an opposite pair. */
+.badge.give-take {
+  background: linear-gradient(90deg, var(--accent), var(--complementary));
+  color: #fff;
+}
 .badge.curious {
   background: var(--curious-bg);
   color: var(--curious);
@@ -402,6 +408,20 @@ label.curious input[type="checkbox"] {
   @media (max-width: 767px) {
     display: none;
   }
+}
+
+.give-take span:not(.arrow) {
+  display: flex;
+  gap: .25rem;
+  flex-wrap: nowrap;
+}
+
+.give-take span:not(.arrow)::before {
+    content: "\21BB";
+}
+
+.give-take span:not(.arrow)::after {
+    content: "\21BA";
 }
 
 .arrow {

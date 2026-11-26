@@ -13,7 +13,9 @@ as an extra parameter of the choice. Each player can optionally enter a
 **name**, which is shown in the results in place of "Player 1"/"Player 2".
 Both match types appear in the results: exact matches as **"Both chose"**
 rows and complementary opposites (e.g. giving ↔ receiving a massage) as
-**"Complementary"** rows.
+**"Complementary"** rows. When *both* players check *both* sides of an
+opposite pair, the pair collapses into a single **"Give & take"** row
+instead of one redundant "Complementary" row on top of two "Both chose" rows.
 
 ## Tech stack
 
@@ -88,11 +90,13 @@ For every pair (a ∈ user 1's picks, b ∈ user 2's picks):
 
 1. `a === b` → **standard** match
 2. `a.complements` contains `b.id`, or `b.complements` contains `a.id` →
-   **complementary** match (each unordered pair is counted at most once,
-   even if both users selected both ends of the pair)
+   **complementary** match (each unordered pair is counted at most once)
+3. Both users picked **both ends** of an opposite pair → **give-take**
+   match: the pair's two standard matches and its complementary match
+   collapse into a single "Give & take" row
 
-Both match types are computed, covered by `matches.test.js`, and shown in
-the results (exact matches as "Both chose", complementary pairs as
-"Complementary"). Selections are collected as
+All three match types are computed, covered by `matches.test.js`, and shown
+in the results ("Both chose", "Complementary", "Give & take"). Selections are
+collected as
 `{ id, curious }` objects, where `curious` is the "curious to try" flag;
 the flag is display-only and does not affect matching.
