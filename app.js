@@ -249,16 +249,40 @@ function renderResults(matches, user1, user2) {
 
   if (matches.length === 0) {
     summary.textContent = 'No matches this time.';
-    const li = document.createElement('li');
-    li.className = 'no-matches';
-    li.textContent = 'Nothing in common. Try again!';
-    list.appendChild(li);
+    const p = document.createElement('p');
+    p.className = 'no-matches';
+    p.textContent = 'Nothing in common. Try again!';
+    list.appendChild(p);
     return;
   }
 
-  // Exact matches first, complementary pairs after, give & take last.
+  // Grouped by category (config order); within a category: exact matches
+  // first, complementary pairs after, give & take last.
   const rank = { standard: 0, complementary: 1, 'give-take': 2 };
-  const ordered = [...matches].sort((a, b) => rank[a.type] - rank[b.type]);
+  const categoryOf = (m) => m.preferences[0].category || 'General';
+
+  // Category order follows the config; falls back to first-seen order.
+  const configCats = [];
+  for (const p of state.byId.values()) {
+    const cat = p.category || 'General';
+    if (!configCats.includes(cat)) configCats.push(cat);
+  }
+  if (configCats.length === 0) {
+    for (const m of matches) {
+      const cat = categoryOf(m);
+      if (!configCats.includes(cat)) configCats.push(cat);
+    }
+  }
+  const ordered = configCats
+    .filter((cat) => matches.some((m) => categoryOf(m) === cat))
+    .flatMap((cat) =>
+      matches.filter((m) => categoryOf(m) === cat)
+             .sort((a, b) => rank[a.type] - rank[b.type])
+    );
+
+  // Each category gets its own header + <ul> (see .match-group).
+  let lastCat = null;
+  let group = null;
 
   const counts = { standard: 0, complementary: 0, 'give-take': 0 };
   for (const m of matches) counts[m.type]++;
@@ -285,6 +309,20 @@ function renderResults(matches, user1, user2) {
   }
 
   for (const m of ordered) {
+    const cat = categoryOf(m);
+    if (cat !== lastCat) {
+      // New category: header + its own <ul>.
+      const header = document.createElement('h3');
+      header.className = 'match-category';
+      header.textContent = cat;
+      list.appendChild(header);
+
+      group = document.createElement('ul');
+      group.className = 'match-group';
+      list.appendChild(group);
+      lastCat = cat;
+    }
+
     const standard = m.type === 'standard';
     const li = document.createElement('li');
     li.className = 'match';
@@ -367,7 +405,7 @@ function renderResults(matches, user1, user2) {
       li.appendChild(tagRow);
     }
 
-    list.appendChild(li);
+    group.appendChild(li);
   }
 }
 

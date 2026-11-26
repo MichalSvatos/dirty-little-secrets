@@ -357,7 +357,21 @@ label.curious input[type="checkbox"] {
   text-align: center;
 }
 
-#match-list { list-style: none; margin: 0; padding: 0; }
+#match-list { margin: 0; padding: 0; }
+
+/* One <ul> per category group */
+.match-group { list-style: none; margin: 0; padding: 0; }
+
+/* Category headers in the results — mirrors the form's fieldset legends */
+.match-category {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: 3rem 0 .5rem 0;
+}
+
 .match {
   padding: .63rem .75rem;
   border: 1px solid var(--line);
