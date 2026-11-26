@@ -347,23 +347,50 @@ function renderResults(matches, user1, user2) {
     [counts.complementary, 'complementary', ' complementary'],
     [counts['give-take'], 'give-take', ' Give & take'],
   ].filter(([n]) => n > 0);
+
+  // Spill counts: "{name} spilled N secrets" for each player who spilled.
+  const spillCounts = [
+    [name1, spills.filter((s) => s.player === 'player1').length],
+    [name2, spills.filter((s) => s.player === 'player2').length],
+  ].filter(([, n]) => n > 0);
+
+  // All summary badges in order: match-type badges, then spill counts.
+  const badges = [];
+  if (badgeDefs.length > 1) {
+    for (const [n, cls, suffix] of badgeDefs) {
+      badges.push(() => {
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + cls;
+        badge.textContent = n + suffix;
+        return badge;
+      });
+    }
+  }
+  for (const [name, n] of spillCounts) {
+    badges.push(() => {
+      const badge = document.createElement('span');
+      // Curious-tag structure (icon + text): the ≤767px rule hides the
+      // labels of plain badges, so without this it'd be an empty pill.
+      badge.className = 'badge spilled curious';
+      badge.innerHTML =
+        '<span>🔥</span> ' + escapeHtml(name) +
+        ' spilled ' + n + (n === 1 ? ' secret' : ' secrets');
+      return badge;
+    });
+  }
+
   if (matches.length > 0) {
     summary.textContent =
       matches.length + (matches.length === 1 ? ' match' : ' matches') +
-      (badgeDefs.length > 1 ? ' — ' : '');
+      (badges.length > 0 ? ' — ' : '');
   } else {
-    summary.textContent = 'No matches this time.';
+    // "No matches this time — …" when badges follow, otherwise the period.
+    summary.textContent = 'No matches this time' + (badges.length > 0 ? ' — ' : '.');
   }
-  if (badgeDefs.length > 1) {
-    for (let i = 0; i < badgeDefs.length; i++) {
-      if (i > 0) summary.appendChild(document.createTextNode(', '));
-      const [n, cls, suffix] = badgeDefs[i];
-      const badge = document.createElement('span');
-      badge.className = 'badge ' + cls;
-      badge.textContent = n + suffix;
-      summary.appendChild(badge);
-    }
-  }
+  badges.forEach((build, i) => {
+    if (i > 0) summary.appendChild(document.createTextNode(', '));
+    summary.appendChild(build());
+  });
 
   for (const r of ordered) {
     const cat = categoryOf(r);

@@ -197,6 +197,11 @@ form legend {
   border: 1px solid var(--curious-bg);
   position: relative;
   overflow: hidden;
+  transition: border-color var(--transition-timing) ease-in-out;
+}
+
+.spill-row:hover {
+  border-color: var(--curious);
 }
 
 .spill-row label {
@@ -544,7 +549,7 @@ label.curious input[type="checkbox"] {
 
 .match.match--spill {
     border-color: var(--curious-bg);
-    background: linear-gradient(90deg, transparent, var(--curious-bg), transparent);
+    background: radial-gradient(ellipse at 0% 50%, var(--curious-bg), transparent);
     cursor: help;
 }
 
@@ -620,7 +625,7 @@ label.curious input[type="checkbox"] {
 }
 .badge.curious {
   color: var(--curious);
-  display: flex;
+  display: inline-flex;
   gap: .25rem;
   flex-direction: row;
 }
