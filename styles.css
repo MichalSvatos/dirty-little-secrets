@@ -670,15 +670,9 @@ label.curious input[type="checkbox"] {
   transition: filter var(--transition-timing) ease-in-out;
 }
 
-.match.match--spill:hover .match-text {
+.match.match--spill:hover .match-text,
+.match.match--spill:active .match-text {
   filter: blur(0);
-}
-
-/* Touch devices have no hover — never leave the secret unreadable. */
-@media (hover: none) {
-  .match.match--spill .match-text {
-    filter: none;
-  }
 }
 
 .match.match--spill::before,
