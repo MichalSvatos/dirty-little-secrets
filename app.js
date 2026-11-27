@@ -357,7 +357,9 @@ function renderResults(matches, user1, user2) {
   for (const m of matches) counts[m.type]++;
 
   // "N matches — [X exact], [Y complementary], [Z Give & take]" — the
-  // breakdown reuses the row badges (only when the types are mixed).
+  // breakdown reuses the row badges. Omitted only when every match is
+  // "exact" ("10 matches" already says that); a lone complementary or
+  // Give & take match isn't self-evident, so it keeps its badge.
   const badgeDefs = [
     [counts.standard, 'both-chose', ' exact'],
     [counts.complementary, 'complementary', ' complementary'],
@@ -371,8 +373,15 @@ function renderResults(matches, user1, user2) {
   ].filter(([, n]) => n > 0);
 
   // All summary badges in order: match-type badges, then spill counts.
+  // The breakdown is omitted only when every match is "exact" (an
+  // "N matches — N exact" tail would just repeat the count); a lone
+  // complementary or Give & take match gets its badge too.
+  const showBreakdown =
+    badgeDefs.length > 1 ||
+    (badgeDefs.length === 1 && badgeDefs[0][1] !== 'both-chose');
+
   const badges = [];
-  if (badgeDefs.length > 1) {
+  if (showBreakdown) {
     for (const [n, cls, suffix] of badgeDefs) {
       badges.push(() => {
         const badge = document.createElement('span');
