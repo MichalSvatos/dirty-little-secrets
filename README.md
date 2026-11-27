@@ -1,38 +1,59 @@
-# Preference Match (POC)
+# Dirty Little Secrets
 
-A tiny two-user preference-matching demo:
+> [!CAUTION]
+> **🔞 18+ / Adult themes** - this project deals with sexual compatibility
+> between consenting adults. The code itself is non-explicit, but
+> `preferences.json` and the UI copy contain adult-themed items. The app
+> shows an age-confirmation screen before any of it loads.
 
-1. **User 1** checks preferences and clicks **Next** → the app enters a
-   waiting state.
-2. **User 2** clicks **Continue**, checks preferences, and clicks **Finish**.
+**Live version:** [dirtylittlesecrets.surge.sh](https://dirtylittlesecrets.surge.sh/)
+
+**A two-player game of sexual compatibility for one shared device:**
+
+1. **Player One** checks preferences and clicks **Hand it over** → the app
+   enters a waiting state.
+2. **Player Two** clicks **Continue**, checks preferences, and clicks
+   **Reveal**.
 3. The app shows every **exact match** (both players picked the same
    preference), and notes which players are merely *curious to try* it.
 
-Each checked preference reveals an optional **"curious to try"** sub-checkbox
-as an extra parameter of the choice. Each player can optionally enter a
-**name**, which is shown in the results in place of "Player 1"/"Player 2".
+Features:
 
-Each player can also tick **"Spill my secrets"**: their "curious to try"
-picks then appear in the results as **"X's secret"** rows even when they
-don't match, grouped by category after that category's matches.
-Both match types appear in the results: exact matches as **"Both chose"**
-rows and complementary opposites (e.g. giving ↔ receiving a massage) as
-**"Complementary"** rows. When *both* players check *both* sides of an
-opposite pair, the pair collapses into a single **"Give & take"** row
-instead of one redundant "Complementary" row on top of two "Both chose" rows.
+- **"Curious to try"** - each checked preference reveals an optional
+  sub-checkbox as an extra parameter of the choice.
+- **Names** - each player can optionally enter a name, which is shown in
+  the results in place of "Player 1" / "Player 2".
+- **"Spill my secrets"** - a player's "curious to try" picks appear in the
+  results as **"X's secret"** rows even when they don't match, grouped by
+  category after that category's matches.
+- **Three match types** - exact matches as **"Both chose"** rows;
+  complementary opposites (e.g. giving ↔ receiving a massage) as
+  **"Complementary"** rows; and when *both* players check *both* sides of an
+  opposite pair, the pair collapses into a single **"Give & take"** row
+  instead of a redundant "Complementary" row on top of two "Both chose" rows.
+- **Installable PWA** - add it to your home screen (browser install prompt
+  or "Add to Home Screen"); works offline once it's loaded.
+
+## Why I made this?
+
+> Talking about what you actually want in bed is hard. Even in a long
+relationship. People are shy, don't know how to start, don't know how
+their partner will react - and where you come from, sex might be something
+you don't talk about - or even let yourself think about. So nothing gets
+said. And the silence tends to last for years ...
+
+> So I wanted to make something that skips the awkward part: a game, not a
+conversation. Checkboxes instead of confessions. It's funny, it's
+low-pressure, and seeing your partner's list turns a scary talk into
+something you do together. That's all this is trying to be - an icebreaker
+that gets you to actually say the words out loud.
+
+> **Because life is too short not to have fun just because you were too
+scared to ask.**
 
 ## Tech stack
 
 **Plain HTML + CSS + Vanilla JavaScript, no build step, no dependencies.**
-
-Why not React? React pays for itself when state is complex or components
-are shared across a large app. This POC has four static screens and
-one-way, trivially serializable state (user1 → waiting → user2 → results).
-A framework would add a build pipeline and dependencies just to replace
-~150 lines of DOM calls. Vanilla JS + `fetch` keeps the whole app to five
-small files that any static server can serve. If this grows into a real
-product (pairing across devices/accounts, server-side matching), *that*
-is when a framework and a real backend start earning their keep.
 
 ## Run
 
@@ -46,7 +67,12 @@ Any static server works (`npx serve`, VS Code Live Server, …). Opening
 `index.html` via `file://` does not, because the config is loaded with
 `fetch`.
 
-Optional — verify the matching logic:
+Served over HTTP(S), the app is also installable (browser install prompt or
+"Add to Home Screen") and works offline: `sw.js` precaches the shell, while
+`preferences.json` is fetched network-first, so config edits land on the
+next load.
+
+Optional - verify the matching logic:
 
 ```bash
 node matches.test.js
@@ -60,6 +86,9 @@ node matches.test.js
 | `app.js`             | Config loading, screen flow, matching logic          |
 | `styles.css`         | Plain CSS, no frameworks                             |
 | `preferences.json`   | **All** preference options + complementary pairs    |
+| `manifest.webmanifest` | PWA manifest - name, icons, standalone display    |
+| `sw.js`              | Service worker: precaches the shell (offline), `preferences.json` network-first |
+| `assets/`            | Fonts (vegan-style) + icons (favicon, PWA, iOS)     |
 | `matches.test.js`    | Node smoke tests for the matching logic              |
 
 ## Config structure (`preferences.json`)
@@ -106,3 +135,73 @@ collected as
 the flag is display-only and does not affect matching. "Spill my secrets"
 is likewise display-only: it only controls whether a player's curious
 picks show up in the results when they don't match.
+
+## TODO
+
+Ideas, in no particular order, no promises:
+
+- **Code cleanup** - CSS (reusable components, more variables), HTML
+  (the `user1` / `user2` screens duplicate each other's markup), JS
+  (separate config file).
+- **Multi-language support.**
+- **Useful links** - curated resources (sexual health, consent, LGBTQ+
+  safe spaces) somewhere around the footer.
+- **Link sharing** - send a link to your partner instead of passing the
+  device; the picks would be hashed into the URL so the encoded result
+  isn't readable at a glance.
+
+## Changelog
+
+Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
+commit.
+
+### 1.1.8
+- UPDATE - README.md
+
+### 1.1.7
+- TWEAK - showing the badge name on tap on mobile
+
+### 1.1.5
+- NEW - Honor system ("anti-cheat")
+- UPDATE - preferences
+
+### 1.1.4
+- FIX - showing a badge on the result page even if only 1 match was found
+
+### 1.1.3
+- NEW - Explanation in the footer
+- FIX - spilled secrets on mobile are now showing the player's name properly
+
+### 1.1.2
+- FIX - reverting no `:hover` support, replaced with `:active`
+
+### 1.1.1
+- TWEAK - Spill mode copy + on/off state
+
+### 1.1.0
+- NEW - PWA support - favicons
+
+### 1.0.0
+- NEW - PWA support (WIP missing favicons)
+
+## Like my work?️
+Just **spread the word**. But if you feel like it, any donations are highly appreciated ❤️!
+
+#### Monero
+![Monero QR code](https://github.com/MichalSvatos/pi-hole-star-trek-picard/raw/main/imgs/qr-monero.png)
+`82cdV2a1RU34pnv7x4tQtV4pTv1wgM5DjFEM1SQz8keF2z6ZidSbpNq51p8S3NMdYwh5PecSRBuSkAthbEmJUisoHVj6W8o`
+
+#### Ko-fi
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/N4N01UB2M9)
+
+## License
+
+Released under the [MIT License](./LICENSE).
+
+### Third-party assets
+
+The **Vegan Style** display font (© Billy Argel) is free for
+personal, non-commercial use only and is **not covered by the MIT
+license**. For commercial use, replace the fonts in `assets/fonts/`
+or buy a [commercial license](https://billyargel.com/product/vegan-style/)
+from the author.
