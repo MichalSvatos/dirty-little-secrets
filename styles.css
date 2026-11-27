@@ -753,6 +753,10 @@ label.curious input[type="checkbox"] {
   }
 }
 
+.badge.spilled span {
+    display: inline-flex !important;
+}
+
 .give-take span:not(.arrow) {
   display: flex;
   gap: .25rem;
@@ -770,11 +774,13 @@ label.curious input[type="checkbox"] {
 .arrow {
   color: var(--complementary);
   font-weight: 700;
+  font-size: 1rem;
 
   @media (min-width: 768px) {
     display: none;
   }
 }
+
 /* Arrows inside badges follow the badge's own color */
 .badge .arrow { color: inherit; }
 .no-matches { color: var(--muted); font-style: italic; }
