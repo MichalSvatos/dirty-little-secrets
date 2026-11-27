@@ -70,6 +70,20 @@ body {
   max-width: 800px;
   width: 100%;
   padding: 2rem;
+  position: relative;
+  border: 1px solid #a20f6a;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  width: 35rem;
+  height: 10rem;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  background: radial-gradient(50% 30% at 50% -15%, #ff39b4, transparent), radial-gradient(20% 20% at 50% -11%, #ffffff, transparent);
+  translate: -50% 0;
 }
 
 .card__title {

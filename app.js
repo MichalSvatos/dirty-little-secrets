@@ -560,7 +560,7 @@ function renderResults(matches, user1, user2) {
  * ------------------------------------------------------------ */
 
 function wireUp() {
-  // User 1: pick preferences, then "Next" -> waiting state.
+  // User 1: pick preferences, then "Hand it over" -> waiting state.
   document.getElementById('user1-form').addEventListener('submit', (e) => {
     e.preventDefault();
     state.user1 = {
@@ -576,7 +576,7 @@ function wireUp() {
     showScreen('user2');
   });
 
-  // User 2: pick preferences, then "Finish" -> compute + show results.
+  // User 2: pick preferences, then "Reveal" -> compute + show results.
   document.getElementById('user2-form').addEventListener('submit', (e) => {
     e.preventDefault();
     state.user2 = {
@@ -604,6 +604,7 @@ function wireUp() {
     state.user2 = null;
     resetForms();
     showScreen('user1');
+    window.scrollTo(0, 0);
   });
 
   // Results: random challenge from this round's rows.
