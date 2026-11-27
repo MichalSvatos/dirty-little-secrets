@@ -132,7 +132,7 @@ async function loadConfig() {
  * ------------------------------------------------------------ */
 
 // Each player: { name: string|null, spill: boolean, selections: [{ id, curious }] }
-const state = { byId: new Map(), user1: null, user2: null };
+const state = { byId: new Map(), user1: null, user2: null, challengePool: [] };
 
 const SCREENS = ['user1', 'waiting', 'user2', 'results'];
 
@@ -267,7 +267,13 @@ function resetForms() {
 function renderResults(matches, user1, user2) {
   const list = document.getElementById('match-list');
   const summary = document.getElementById('match-summary');
+  const verdict = document.getElementById('compat-verdict');
+  const challengeCard = document.getElementById('challenge-card');
+  const challengeBtn = document.getElementById('btn-challenge');
   list.innerHTML = '';
+  // Fresh round: verdict + card hidden; each outcome below sets its state.
+  verdict.classList.add('hidden');
+  challengeCard.classList.add('hidden');
 
   const sel1 = new Map(user1.selections.map((s) => [s.id, s]));
   const sel2 = new Map(user2.selections.map((s) => [s.id, s]));
@@ -294,6 +300,8 @@ function renderResults(matches, user1, user2) {
 
   if (matches.length === 0 && spills.length === 0) {
     summary.textContent = 'Zero matches.';
+    challengeBtn.disabled = true;
+    state.challengePool = [];
     const p = document.createElement('p');
     p.className = 'no-matches text-center';
     p.textContent = 'Surprisingly different tastes. At least you both showed up.';
@@ -396,6 +404,26 @@ function renderResults(matches, user1, user2) {
     summary.appendChild(build());
   });
 
+  // Compatibility verdict: share of the union of both lists that matched.
+  const union = new Set([
+    ...user1.selections.map((s) => s.id),
+    ...user2.selections.map((s) => s.id),
+  ]);
+  const pct = Math.round((matchedIds.size / union.size) * 100);
+  const tier =
+    pct >= 100 ? 'inextricable.' :
+    pct >= 75 ? 'a deadly combination.' :
+    pct >= 50 ? 'a dangerous amount.' :
+    pct >= 25 ? 'getting dangerous.' :
+    'a curious pair.';
+  verdict.textContent = 'You share ' + pct + '% of your secrets — ' + tier;
+  verdict.classList.remove('hidden');
+
+  // Challenge pool: one entry per rendered row (matches + spilled secrets).
+  const challengePool = [];
+  state.challengePool = challengePool;
+  challengeBtn.disabled = false;
+
   for (const r of ordered) {
     const cat = categoryOf(r);
     if (cat !== lastCat) {
@@ -417,6 +445,7 @@ function renderResults(matches, user1, user2) {
     if (r.kind === 'spill') {
       // Spilled secret: the label + a badge naming the player who shared it.
       li.classList.add('match--spill');
+      challengePool.push(r.name + ' tries ' + r.pref.label);
       const head = document.createElement('div');
       head.className = 'match-head';
       const text = document.createElement('span');
@@ -437,6 +466,11 @@ function renderResults(matches, user1, user2) {
 
     const m = r.m;
     const standard = m.type === 'standard';
+    challengePool.push(
+      standard
+        ? m.preferences[0].label
+        : m.preferences[0].label + ' + ' + m.preferences[1].label
+    );
 
     // Head row: badge + the match text.
     const head = document.createElement('div');
@@ -570,6 +604,16 @@ function wireUp() {
     state.user2 = null;
     resetForms();
     showScreen('user1');
+  });
+
+  // Results: random challenge from this round's rows.
+  document.getElementById('btn-challenge').addEventListener('click', () => {
+    const pool = state.challengePool;
+    if (pool.length === 0) return;
+    const text = pool[Math.floor(Math.random() * pool.length)];
+    const card = document.getElementById('challenge-card');
+    card.querySelector('.challenge-text').textContent = text + ' — no excuses.';
+    card.classList.remove('hidden');
   });
 }
 

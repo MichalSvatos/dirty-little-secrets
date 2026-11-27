@@ -41,7 +41,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(1200px 600px at 50% -10%, #2b1222 0%, var(--bg) 55%) fixed;
+  background: radial-gradient(1200px 600px at 50% 0%, #890057 0%, var(--bg) 45%) no-repeat center top;
   background-color: var(--bg);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
@@ -124,6 +124,18 @@ h1 {
   background: radial-gradient(40% 30%, var(--accent-dark) 10%, transparent 90%);
   border-radius: 50%;
   z-index: -1;
+}
+
+/* "How it works" strip — persists under the tagline on every screen */
+.how-to {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .25rem 1.25rem;
+  margin: 0 0 1.5rem;
+  font-size: .8rem;
+  color: var(--muted);
+  text-align: center;
 }
 
 h2 {
@@ -513,6 +525,11 @@ label.curious input[type="checkbox"] {
   color: #fff;
 }
 .btn.primary:hover { background: var(--accent-dark); }
+.btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.btn:disabled:hover { background: #2a1822; }
 
 .waiting-note {
   color: var(--muted);
@@ -524,6 +541,39 @@ label.curious input[type="checkbox"] {
   color: var(--muted);
   margin: 0 0 1rem;
   text-align: center;
+}
+
+/* Compatibility verdict under the summary */
+.verdict {
+  margin: 0 0 1rem;
+  text-align: center;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* Tonight's challenge — one random row, worn like a dare.
+   Sits above the button row, so the card never outpaces the click. */
+.challenge-card {
+  margin: 1.25rem 0 1rem;
+  padding: 1rem 1.25rem;
+  text-align: center;
+  border: 1px solid var(--curious-bg);
+  border-radius: 1rem;
+  background: radial-gradient(ellipse at 50% 0%, var(--curious-bg), transparent 75%);
+}
+.challenge-kicker {
+  display: block;
+  margin-bottom: .35rem;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--curious);
+}
+.challenge-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 #match-list { margin: 0; padding: 0; }
@@ -864,7 +914,8 @@ label.curious input[type="checkbox"] {
 .rotate .angle:nth-child(3) .position { animation: position 1.72s linear infinite; }
 .rotate .angle:nth-child(3) .particle { animation: particle 5.16s linear -1.72s infinite alternate; }
 
-/* Respect users who prefer reduced motion */
+/* Respect users who prefer reduced motion — kills the looping animations
+   (title glow, sparkles, flames); hover transitions stay. */
 @media (prefers-reduced-motion: reduce) {
   .glow,
   .rotate,
@@ -872,7 +923,10 @@ label.curious input[type="checkbox"] {
   .size,
   .position,
   .pulse,
-  .particle {
+  .particle,
+  .flame-flicker,
+  .spill-row input[type="checkbox"]:checked + .spill-flame,
+  label.pref input:checked ~ .sparkles {
     animation: none;
   }
 }

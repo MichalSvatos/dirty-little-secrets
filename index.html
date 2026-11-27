@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Two players, one dirty list. A private, on-device game of sexual compatibility — no accounts, no cookies, no trackers.">
+  <meta name="theme-color" content="#140a11">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💋</text></svg>">
   <title>Dirty Little Secrets</title>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/vegan-style.woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -48,6 +51,13 @@
 
     <p class="tagline">
       It starts with a checkbox.<br>Where it ends is up to you two.
+    </p>
+
+    <!-- "How it works" strip — persists under the tagline on every screen. -->
+    <p class="how-to">
+      <span>1 · Tick what you're into</span>
+      <span>2 · Hand the device over</span>
+      <span>3 · See where you match</span>
     </p>
 
     <div id="load-error" class="error hidden"></div>
@@ -125,8 +135,16 @@
     <section id="screen-results" class="screen hidden">
       <h2>Your matches</h2>
       <p id="match-summary" class="summary"></p>
+      <p id="compat-verdict" class="verdict hidden"></p>
       <div id="match-list"></div>
+      <!-- Card renders above the button that summoned it, so the result is
+           always visible next to the action — no scroll needed. -->
+      <div id="challenge-card" class="challenge-card hidden">
+        <span class="challenge-kicker">🎲 Tonight's challenge</span>
+        <span class="challenge-text"></span>
+      </div>
       <div class="actions">
+        <button id="btn-challenge" class="btn">🎲 Pick a challenge</button>
         <button id="btn-restart" class="btn">Start over</button>
       </div>
     </section>
