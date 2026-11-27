@@ -775,6 +775,16 @@ label.curious input[type="checkbox"] {
   border-color: var(--accent);
 }
 
+.footer > div:last-child span {
+  filter: hue-rotate(90deg);
+  transition: filter var(--transition-timing) ease-in-out;
+  cursor: default;
+}
+
+.footer > div:last-child span:hover {
+  filter: hue-rotate(0deg);
+}
+
 /* Load error (e.g. opened via file:// instead of a local server) */
 .error {
   background: #3a1418;
