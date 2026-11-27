@@ -293,11 +293,15 @@ function renderResults(matches, user1, user2) {
   }
 
   if (matches.length === 0 && spills.length === 0) {
-    summary.textContent = 'No matches this time.';
+    summary.textContent = 'Zero matches.';
     const p = document.createElement('p');
-    p.className = 'no-matches';
-    p.textContent = 'Nothing in common. Try again!';
+    p.className = 'no-matches text-center';
+    p.textContent = 'Surprisingly different tastes. At least you both showed up.';
     list.appendChild(p);
+    const p2 = document.createElement('p');
+    p2.className = 'no-matches text-center spilled';
+    p2.textContent = 'P.S. - Next round, tick “Spill my secrets”: your curious picks are a fine conversation starter.';
+    list.appendChild(p2);
     return;
   }
 
@@ -384,8 +388,8 @@ function renderResults(matches, user1, user2) {
       matches.length + (matches.length === 1 ? ' match' : ' matches') +
       (badges.length > 0 ? ' — ' : '');
   } else {
-    // "No matches this time — …" when badges follow, otherwise the period.
-    summary.textContent = 'No matches this time' + (badges.length > 0 ? ' — ' : '.');
+    // "Zero matches — …" when badges follow, otherwise the period.
+    summary.textContent = 'Zero matches' + (badges.length > 0 ? ' — ' : '.');
   }
   badges.forEach((build, i) => {
     if (i > 0) summary.appendChild(document.createTextNode(', '));
@@ -570,6 +574,8 @@ function wireUp() {
 }
 
 function init() {
+  // Footer year — set on boot so it never goes stale.
+  document.getElementById('year').textContent = new Date().getFullYear();
   loadConfig()
     .then(({ byId }) => {
       state.byId = byId;

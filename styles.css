@@ -47,9 +47,16 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
   line-height: 1.5;
+  /* Column so the footer stacks under the card; top-aligned like before
+     (no justify-content: center — that clips the top of overflowing pages). */
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   padding: 2.75rem 1rem;
+}
+
+.text-center {
+  text-align: center;
 }
 
 /* Neon panel — glow built from the existing palette:
@@ -672,6 +679,33 @@ label.curious input[type="checkbox"] {
 /* Arrows inside badges follow the badge's own color */
 .badge .arrow { color: inherit; }
 .no-matches { color: var(--muted); font-style: italic; }
+.no-matches.spilled {
+  color: var(--curious);
+  padding: 1rem;
+  background-color: var(--curious-bg);
+  border-radius: .5rem;
+  margin-bottom: 5rem;
+}
+
+/* Footer */
+.footer {
+  margin-top: 2.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.7;
+}
+.footer a {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  transition: color var(--transition-timing) ease-in-out,
+    border-color var(--transition-timing) ease-in-out;
+}
+.footer a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
 
 /* Load error (e.g. opened via file:// instead of a local server) */
 .error {
