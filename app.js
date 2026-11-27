@@ -251,16 +251,18 @@ function readName(inputId) {
 }
 
 function resetForms() {
-  for (const [formId, nameInputId, spillId] of [
-    ['user1-form', 'user1-name', 'user1-spill'],
-    ['user2-form', 'user2-name', 'user2-spill'],
+  for (const [formId, nameInputId, spillId, honorId] of [
+    ['user1-form', 'user1-name', 'user1-spill', 'user1-honor'],
+    ['user2-form', 'user2-name', 'user2-spill', 'user2-honor'],
   ]) {
     const form = document.getElementById(formId);
     form.reset();
-    // The name input and spill toggle live outside the forms, so clear
-    // them explicitly.
+    // The name input, spill toggle and honor checkbox live outside the
+    // forms, so clear them explicitly.
     document.getElementById(nameInputId).value = '';
     document.getElementById(spillId).checked = false;
+    // Re-arm the honor gate for the next round.
+    document.getElementById(honorId).checked = false;
     // form.reset() leaves revealed "curious" rows visible — hide them again.
     form.querySelectorAll('label.curious').forEach((el) => {
       el.classList.add('hidden');

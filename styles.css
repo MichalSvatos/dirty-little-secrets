@@ -184,7 +184,7 @@ h2 {
 .hidden { display: none; }
 
 /* Preference forms (rendered from preferences.json) */
-form fieldset {
+fieldset {
   border: 1px solid var(--line);
   border-radius: 8px;
   margin: 0 0 12px;
@@ -193,16 +193,16 @@ form fieldset {
   text-shadow: none;
 }
 
-form fieldset:hover {
+fieldset:hover {
   border-color: var(--accent-dark);
 }
 
-form fieldset:hover legend {
+fieldset:hover legend {
   color: var(--ink);
   text-shadow: 0 0 15px var(--complementary), 0 0 2px var(--curious);
 }
 
-form legend {
+legend {
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -1084,4 +1084,88 @@ label.curious input[type="checkbox"] {
   gap: .5rem;
   justify-content: center;
   margin-top: 2rem;
+}
+
+/* Honor gate — functional blocking, not styling: the submit button is
+   unrendered until its honor checkbox is ticked (CSS can't :disable a
+   button, only take it out of the page). Only screens that contain an
+   honor checkbox are affected — waiting/results are untouched. */
+.screen:has(.honor:not(:checked)) .actions button {
+  display: none;
+}
+
+.honor-row {
+  margin: 2rem 0 0 0;
+  padding: 12px 16px;
+  border-radius: .5rem;
+  border: 1px solid #133800;
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--transition-timing) ease-in-out;
+}
+
+.honor-row:hover {
+  border-color: limegreen;
+}
+
+.honor-row legend {
+  color: #2e7b26;
+}
+
+.honor-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted);
+  z-index: 1;
+  transition: color 200ms ease-in-out;
+  text-transform: uppercase;
+}
+
+.honor-row label:hover {
+  color: #fff;
+}
+
+.honor-row label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: transparent;
+  z-index: 5;
+}
+
+.honor-row input[type="checkbox"] {
+  accent-color: var(--curious);
+  width: 1.125rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  appearance: none;
+}
+
+.honor-row .honor-pact {
+  filter: saturate(0) brightness(.9);
+  font-size: 1.125rem;
+  transition: filter 100ms ease-in-out, text-shadow var(--transition-timing) ease-in-out;
+  text-shadow: none;
+  position: absolute;
+}
+
+.honor-row input[type="checkbox"]:checked + .honor-pact {
+  filter: none;
+  text-shadow: 0 0 3px #022502, 0 0px 10px limegreen, 0 0px 15px var(--curious);
+}
+
+.honor-row label:has(input[type="checkbox"]:checked) {
+  color: limegreen;
+}
+
+.honor-desc {
+  color: var(--muted);
+}
+
+.honor-row label:has(input[type="checkbox"]:checked) + .honor-desc {
+  color: #fff;
 }

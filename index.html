@@ -91,6 +91,20 @@
           <span data-state="on">Every "curious to try" you ticked gets revealed — even the ones your partner didn't pick!</span>
         </span>
       </div>
+
+      <!-- Honor gate: blocks submit until ticked (CSS-only, see .honor
+           in styles.css). Outside the form like spill/name — the form's
+           innerHTML is rebuilt by JS and would wipe it. -->
+      <fieldset class="honor-row">
+        <legend>Honor system *</legend>
+        <label>
+          <input id="user1-honor" class="honor" type="checkbox">
+          <span class="honor-pact">🤝</span>
+          This list is the real me
+        </label>
+        <div class="honor-desc">I'd say everything on this list out loud. Big lists reveal big things.</div>
+      </fieldset>
+
       <!-- Kept OUTSIDE the form on purpose: pressing Enter in a text input
            only submits its own form, so the name can't trigger an early submit. -->
       <div class="name-row">
@@ -133,6 +147,16 @@
           <span data-state="on">Every "curious to try" you ticked gets revealed — even the ones your partner didn't pick!</span>
         </span>
       </div>
+      <!-- Honor gate: same as Player One's. -->
+      <fieldset class="honor-row">
+        <legend>Honor system *</legend>
+        <label>
+          <input id="user2-honor" class="honor" type="checkbox">
+          <span class="honor-pact">🤝</span>
+          This list is the real me
+        </label>
+        <div class="honor-desc">I'd say everything on this list out loud. Big lists reveal big things.</div>
+      </fieldset>
       <!-- Same as above: name input lives outside the form so Enter can't
            submit it prematurely. -->
       <div class="name-row">
