@@ -83,9 +83,13 @@
         <label>
           <input id="user1-spill" type="checkbox">
           <span class="spill-flame">🔥</span>
-          Spill my secrets
+            <span data-state="off">Keeping my secrets</span>
+          <span data-state="on">Spill my secrets</span>
         </label>
-        <span class="spill-desc">Flip it on and every "curious to try" gets revealed, even the ones your partner didn't pick.</span>
+        <span class="spill-desc">
+          <span data-state="off">Your "curious to try" picks only get revealed if your partner picked them too.</span>
+          <span data-state="on">Every "curious to try" you ticked gets revealed — even the ones your partner didn't pick!</span>
+        </span>
       </div>
       <!-- Kept OUTSIDE the form on purpose: pressing Enter in a text input
            only submits its own form, so the name can't trigger an early submit. -->
@@ -121,9 +125,13 @@
         <label>
           <input id="user2-spill" type="checkbox">
           <span class="spill-flame">🔥</span>
-          Spill my secrets
+          <span data-state="off">Keeping my secrets</span>
+          <span data-state="on">Spill my secrets</span>
         </label>
-        <span class="spill-desc">Flip it on and every "curious to try" gets revealed, even the ones your partner didn't pick.</span>
+        <span class="spill-desc">
+          <span data-state="off">Your "curious to try" picks only get revealed if your partner picked them too.</span>
+          <span data-state="on">Every "curious to try" you ticked gets revealed — even the ones your partner didn't pick!</span>
+        </span>
       </div>
       <!-- Same as above: name input lives outside the form so Enter can't
            submit it prematurely. -->

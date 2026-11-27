@@ -303,6 +303,19 @@ form legend {
   animation: spillFlameGlow 550ms infinite alternate;
 }
 
+.spill-row span[data-state="on"],
+.spill-row span[data-state="off"] {
+  display: none;
+}
+
+.spill-row:has(input[type="checkbox"]:not(:checked)) span[data-state="off"]{
+  display: inline-flex;
+}
+
+.spill-row:has(input[type="checkbox"]:checked) span[data-state="on"]{
+  display: inline-flex;
+}
+
 .spill-row:has(input[type="checkbox"]:checked) .flame-container {
   opacity: 1;
 }
@@ -323,6 +336,7 @@ form legend {
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
+  z-index: -1;
 }
 
 .flame-base {
