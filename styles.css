@@ -27,6 +27,7 @@
   --curious-bg: #3a2c12;
 
   --transition-timing: 250ms;
+  --container-width: 800px;
 
   /* Title glow — follows the H1 gradient (pink → violet) */
   --glow-main: var(--accent);
@@ -71,7 +72,7 @@ body {
     0 12px 40px color-mix(in srgb, var(--accent) 94%, transparent),
     0 0 80px color-mix(in srgb, var(--complementary) 13%, transparent),
     inset 0 0 16px color-mix(in srgb, var(--accent-dark) 85%, transparent);
-  max-width: 800px;
+  max-width: var(--container-width);
   width: 100%;
   padding: 2rem;
   position: relative;
@@ -792,6 +793,7 @@ label.curious input[type="checkbox"] {
   color: var(--muted);
   text-align: center;
   line-height: 1.7;
+  max-width: var(--container-width);
 }
 .footer a {
   color: var(--muted);
@@ -805,14 +807,66 @@ label.curious input[type="checkbox"] {
   border-color: var(--accent);
 }
 
-.footer > div:last-child span {
+.footer > div:nth-child(2) span {
   filter: hue-rotate(90deg);
   transition: filter var(--transition-timing) ease-in-out;
   cursor: default;
 }
 
-.footer > div:last-child span:hover {
+.footer > div:nth-child(2) span:hover {
   filter: hue-rotate(0deg);
+}
+
+.why-label {
+  font-weight: 600;
+  color: var(--curious);
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color var(--transition-timing) ease-in-out;
+}
+
+.why-label:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+/* Visually hidden but focusable — keyboard users can Tab to the
+   checkbox and toggle it with Space; the label shows the ring. */
+.why-label input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.why-label:has(input:focus-visible) {
+  outline: 2px solid var(--curious);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.why-label:has(#why:checked) + .why-text {
+  display: block;
+}
+
+.why-text {
+  font-size: 1rem;
+  text-wrap-style: balance;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  display: none;
+  margin-top: .5rem;
+}
+
+.why-text strong {
+  color: var(--curious);
+  text-transform: uppercase;
 }
 
 /* Load error (e.g. opened via file:// instead of a local server) */
