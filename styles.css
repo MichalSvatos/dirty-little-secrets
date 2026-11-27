@@ -59,6 +59,10 @@ body {
   text-align: center;
 }
 
+.color-gold {
+  color: var(--curious);
+}
+
 /* Neon panel — glow built from the existing palette:
    hot pink drop, violet ambient flare, dark-pink inner rim. */
 .card {
@@ -943,4 +947,41 @@ label.curious input[type="checkbox"] {
   label.pref input:checked ~ .sparkles {
     animation: none;
   }
+}
+
+/* Content gate — minimal age-check overlay; visual polish pending. */
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(20, 10, 17, .92);
+  backdrop-filter: blur(5px);
+}
+
+/* .hidden must win over the flex layout above. */
+.gate.hidden { display: none; }
+.gate-card {
+  max-width: 30rem;
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  border: 1px solid var(--accent-dark);
+  box-shadow: inset 0 0px 60px -28px var(--accent-dark), 0 0px 100px -35px var(--accent);
+}
+
+.gate-card h2 { margin: 0 0 1rem; }
+.gate-card p { margin: 0 0 1rem; }
+
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+  margin-top: 2rem;
 }

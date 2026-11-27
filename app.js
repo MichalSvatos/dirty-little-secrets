@@ -7,6 +7,10 @@
  * nothing in this file needs to change.
  * ============================================================ */
 
+/* Content gate — the age-confirmation modal shown on entry.
+   Set to false to skip it while developing. */
+const CONTENT_GATE = true;
+
 /* ------------------------------------------------------------
  * Matching logic — pure functions, no DOM access, so the same
  * code can be smoke-tested from Node (see matches.test.js).
@@ -621,6 +625,20 @@ function wireUp() {
 function init() {
   // Footer year — set on boot so it never goes stale.
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Content gate: confirm everyone at the device is of age before the
+  // app unlocks. "Not of age" exits to the footer's site link.
+  if (CONTENT_GATE) {
+    const gate = document.getElementById('content-gate');
+    gate.classList.remove('hidden');
+    const gateYes = document.getElementById('btn-gate-yes');
+    gateYes.addEventListener('click', () => gate.classList.add('hidden'));
+    document.getElementById('btn-gate-no').addEventListener('click', () => {
+      window.location.replace('https://spaceplace.nasa.gov/menu/play/games/');
+    });
+    gateYes.focus();
+  }
+
   loadConfig()
     .then(({ byId }) => {
       state.byId = byId;
