@@ -6,6 +6,12 @@
   <meta name="description" content="Two players, one dirty list. A private, on-device game of sexual compatibility — no accounts, no cookies, no trackers.">
   <meta name="theme-color" content="#140a11">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💋</text></svg>">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dirty Little Secrets">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Dirty Little Secrets</title>
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/vegan-style.woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -177,5 +183,14 @@
   </footer>
 
   <script src="app.js"></script>
+  <!-- PWA: cache the shell for offline use. No-op on file:// and
+       browsers without service-worker support. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
