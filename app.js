@@ -481,6 +481,9 @@ function renderResults(matches, user1, user2) {
 
     const m = r.m;
     const standard = m.type === 'standard';
+    // Same modifier the row badge uses (standard is called "both-chose"
+    // there), so every .match carries its type as a class.
+    li.classList.add('match--' + (standard ? 'both-chose' : m.type));
     challengePool.push(
       standard
         ? m.preferences[0].label

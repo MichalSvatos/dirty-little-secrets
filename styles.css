@@ -747,37 +747,61 @@ label.curious input[type="checkbox"] {
   margin-left: auto;
 }
 
-.badge:not(.curious) span:not(.arrow) {
+.badge span:not(.arrow) {
+  display: flex;
+  gap: .25rem;
+  flex-wrap: nowrap;
+
   @media (max-width: 767px) {
     display: none;
   }
 }
 
-.badge.spilled span {
+.badge.spilled span,
+.badge.curious span {
     display: inline-flex !important;
 }
 
-.give-take span:not(.arrow) {
-  display: flex;
-  gap: .25rem;
-  flex-wrap: nowrap;
-}
-
 .give-take span:not(.arrow)::before {
+  @media (min-width: 768px) {
     content: "\21BB";
+  }
 }
 
 .give-take span:not(.arrow)::after {
+  @media (min-width: 768px) {
     content: "\21BA";
+  }
 }
 
 .arrow {
   color: var(--complementary);
   font-weight: 700;
   font-size: 1rem;
+  line-height: 1;
 
   @media (min-width: 768px) {
     display: none;
+  }
+}
+
+.match--both-chose:hover .match-head .badge span:not(.arrow),
+.match--both-chose:active .match-head .badge span:not(.arrow),
+.match--complementary:hover .match-head .badge span:not(.arrow),
+.match--complementary:active .match-head .badge span:not(.arrow),
+.match--give-take:hover .match-head .badge span:not(.arrow),
+.match--give-take:active .match-head .badge span:not(.arrow) {
+  @media (max-width: 767px) {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% -25%;
+    font-weight: 400;
+    background: var(--bg);
+    padding: .25rem .5rem;
+    border-radius: 100vmax;
+    border: 1px solid var(--line);
   }
 }
 
@@ -1151,6 +1175,10 @@ label.curious input[type="checkbox"] {
   transition: filter 100ms ease-in-out, text-shadow var(--transition-timing) ease-in-out;
   text-shadow: none;
   position: absolute;
+}
+
+.honor-row:has(input[type="checkbox"]:checked) {
+  background: radial-gradient(100% 50% at 0% 50%, #32cd322e, transparent);
 }
 
 .honor-row input[type="checkbox"]:checked + .honor-pact {
