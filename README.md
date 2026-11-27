@@ -1,3 +1,6 @@
+![Dirty Little Secrets — it starts with a checkbox. Where it ends is up to you two.](docs/preview-header-dls.png)
+***
+
 # Dirty Little Secrets
 
 > [!CAUTION]
