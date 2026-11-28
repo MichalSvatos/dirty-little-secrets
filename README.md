@@ -158,6 +158,9 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.1.12
+- NEW - added fun little gradient
+
 ### 1.1.11
 - Cleaning 🧹🗑️
 

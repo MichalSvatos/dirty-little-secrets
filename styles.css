@@ -74,6 +74,63 @@ body {
   display: none;
 }
 
+@property --angle-gradient {
+	syntax: "<angle>";
+	initial-value: 0deg;
+	inherits: false;
+}
+
+.add-rotating-gradients {
+  position: relative;
+  box-shadow: inset 0 0 4px 1px var(--glow-side);
+}
+
+.add-rotating-gradients::before,
+.add-rotating-gradients::after {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background-image:  conic-gradient(
+    from var(--angle-gradient),
+    hsl(140 90% 45%)   0%,    /* green */
+    hsl(280 100% 60%)   4%,    /* violet */
+    hsl(40 100% 55%)    8%,    /* orange */
+    hsl(190 100% 45%)   16%,   /* cyan */
+    hsl(340 100% 55%)   24%,   /* rose */
+    hsl(55 100% 50%)    40%,   /* yellow */
+    hsl(220 100% 55%)   42%,   /* blue */
+    hsl(95 90% 45%)     49%,   /* yellow-green */
+    hsl(315 100% 55%)   61%,   /* magenta */
+    hsl(15 100% 55%)    75%,   /* red */
+    hsl(170 100% 40%)   84%,   /* teal */
+    hsl(140 90% 45%)    96%    /* green — matches 0%, seamless */
+  );
+  z-index: -1;
+  opacity: 1;
+  transition: opacity 1250ms ease-in-out;
+}
+
+.add-rotating-gradients::before {
+		filter: blur(10px);
+		inset: -2px;
+    animation: gradientRotation 5s linear infinite;
+}
+
+.add-rotating-gradients::after {
+  filter: blur(3px);
+  animation: gradientRotation 3s linear infinite;
+}
+
+@keyframes gradientRotation {
+	0% {
+		--angle-gradient: 0deg;
+	}
+	100% {
+		--angle-gradient: 360deg;
+	}
+}
+
 /* Neon panel — glow built from the existing palette:
    hot pink drop, violet ambient flare, dark-pink inner rim. */
 .card {
