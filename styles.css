@@ -27,14 +27,19 @@
   --curious-bg: #3a2c12;
 
   --transition-timing: 250ms;
-  --container-width: 800px;
+  --container-width: 50rem;
+  --border-radius-400: .5rem;
+  --border-radius-800: 1rem;
 
   /* Title glow — follows the H1 gradient (pink → violet) */
   --glow-main: var(--accent);
   --glow-side: var(--complementary);
-  --p1-core: var(--accent);        --p1-halo: #ff8fbf;  /* hot pink */
-  --p2-core: #e5395f;              --p2-halo: #ff7d9c;  /* rose red */
-  --p3-core: var(--complementary); --p3-halo: #d8b4fe;  /* violet   */
+  --p1-core: var(--accent);
+  --p1-halo: #ff8fbf;  /* hot pink */
+  --p2-core: #e5395f;
+  --p2-halo: #ff7d9c;  /* rose red */
+  --p3-core: var(--complementary);
+  --p3-halo: #d8b4fe;  /* violet   */
 }
 
 * { box-sizing: border-box; }
@@ -56,12 +61,17 @@ body {
   padding: 2.75rem 1rem;
 }
 
+/* Utility classes */
 .text-center {
   text-align: center;
 }
 
 .color-gold {
   color: var(--curious);
+}
+
+.hidden {
+  display: none;
 }
 
 /* Neon panel — glow built from the existing palette:
@@ -124,8 +134,9 @@ h1 {
   font-size: 2.7rem;
   line-height: 1.8;
 }
+
 .tagline {
-  margin: 0 0 24px;
+  margin: 0 0 1.5rem;
   color: var(--curious);
   text-align: center;
   font-weight: 700;
@@ -181,14 +192,12 @@ h2 {
   text-align: center;
 }
 
-.hidden { display: none; }
-
 /* Preference forms (rendered from preferences.json) */
 fieldset {
   border: 1px solid var(--line);
-  border-radius: 8px;
-  margin: 0 0 12px;
-  padding: 12px 16px;
+  border-radius: var(--border-radius-400);
+  margin: 0 0 .75rem;
+  padding: .75rem 1rem;
   transition: border-color var(--transition-timing) ease-in-out;
   text-shadow: none;
 }
@@ -203,10 +212,10 @@ fieldset:hover legend {
 }
 
 legend {
-  font-size: 0.8rem;
+  font-size: .8rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: .05em;
   color: var(--muted);
   padding: 0 1rem;
   transition: text-shadow var(--transition-timing) ease-in-out, color var(--transition-timing) ease-in-out;
@@ -220,9 +229,9 @@ legend {
 
 .name-row label {
   display: block;
-  font-size: 0.9rem;
+  font-size: .9rem;
   font-weight: 600;
-  margin-bottom: 6px;
+  margin-bottom: .375rem;
 }
 
 .name-row .optional { color: var(--muted); font-weight: 400; }
@@ -230,10 +239,10 @@ legend {
 .name-row input {
   font: inherit;
   width: 100%;
-  max-width: 320px;
-  padding: 8px 12px;
+  max-width: 20rem;
+  padding: .5rem .75rem;
   border: 1px solid var(--line);
-  border-radius: .5rem;
+  border-radius: var(--border-radius-400);
   background: #150c12;
   color: var(--ink);
 }
@@ -261,7 +270,7 @@ legend {
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  font-size: 0.9rem;
+  font-size: .9rem;
   font-weight: 600;
   cursor: pointer;
   color: var(--curious);
@@ -419,8 +428,8 @@ legend {
 label.pref {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 12px;
+  gap: .625rem;
+  padding: .375rem .75rem;
   cursor: pointer;
   border-radius: .5rem;
   border-radius: 100vmax;
@@ -477,8 +486,8 @@ label.pref .sparkles::after {
   content: '';
   position: absolute;
   left: 0;
-  width: 4px;
-  height: 4px;
+  width: .25rem;
+  height: .25rem;
   box-shadow: 0 -25px 0 0 var(--accent),
     25px 0 0 0 var(--standard),
     0 25px 0 0 var(--accent),
@@ -492,8 +501,8 @@ label.pref .sparkles::after {
 }
 
 label.pref .sparkles::after {
-  width: 2px;
-  height: 2px;
+  width: .125rem;
+  height: .125rem;
   transform: rotate(112deg);
 }
 
@@ -524,13 +533,12 @@ label.pref input:checked ~ .sparkles::after {
 label.curious {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: .5rem;
   margin: 0 0 6px 0;
-  padding: 4px 12px;
-  font-size: 0.9em;
+  padding: .125rem .75rem;
+  font-size: .9em;
   color: var(--curious);
   cursor: pointer;
-  border-radius: 6px;
   justify-content: flex-end;
   flex-direction: row-reverse;
   align-self: flex-end;
@@ -538,7 +546,7 @@ label.curious {
   transition: background var(--transition-timing) ease-in-out;
 
   @media (min-width: 768px) {
-    margin-left: 24px;
+    margin-left: 1.5rem;
   }
 }
 
@@ -566,8 +574,8 @@ label.curious input[type="checkbox"] {
 .btn {
   font: inherit;
   font-weight: 600;
-  padding: 10px 20px;
-  border-radius: 8px;
+  padding: .625rem 1.25rem;
+  border-radius: var(--border-radius-400);
   border: 1px solid var(--line);
   background: #2a1822;
   color: var(--ink);
@@ -638,10 +646,10 @@ label.curious input[type="checkbox"] {
 
 /* Category headers in the results — mirrors the form's fieldset legends */
 .match-category {
-  font-size: 0.8rem;
+  font-size: .8rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: .05em;
   color: var(--muted);
   margin: 3rem 0 .5rem 0;
 }
@@ -708,12 +716,12 @@ label.curious input[type="checkbox"] {
 }
 
 .badge {
-  font-size: 0.7rem;
+  font-size: .7rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
-  border-radius: 8px;
+  letter-spacing: .04em;
+  padding: .1875rem .5rem;
+  border-radius: var(--border-radius-400);
   white-space: nowrap;
 }
 
@@ -819,7 +827,7 @@ label.curious input[type="checkbox"] {
 /* Footer */
 .footer {
   margin-top: 2.5rem;
-  font-size: 0.8rem;
+  font-size: .8rem;
   color: var(--muted);
   text-align: center;
   line-height: 1.7;
@@ -876,8 +884,8 @@ label.curious input[type="checkbox"] {
 
 .why-label:has(input:focus-visible) {
   outline: 2px solid var(--curious);
-  outline-offset: 2px;
-  border-radius: 2px;
+  outline-offset: var(--border-radius-400);
+  border-radius: var(--border-radius-400);
 }
 
 .why-label:has(#why:checked) + .why-text {
@@ -904,9 +912,9 @@ label.curious input[type="checkbox"] {
   background: #3a1418;
   color: #ff9aa2;
   border: 1px solid #5c2328;
-  border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 16px;
+  border-radius: var(--border-radius-400);
+  padding: .75rem;
+  margin-bottom: 1rem;
   font-size: 0.9rem;
 }
 
@@ -926,18 +934,18 @@ label.curious input[type="checkbox"] {
 
 .particles {
   position: absolute;
-  top: calc(50% - 50px);
-  left: calc(50% - 150px);
-  width: 300px;
-  height: 100px;
+  top: calc(50% - 3.125rem);
+  left: calc(50% - 9.375rem);
+  width: 18.75rem;
+  height: 6.25rem;
 }
 
 .rotate {
   position: absolute;
-  top: calc(50% - 25px);
-  left: calc(50% - 25px);
-  width: 50px;
-  height: 50px;
+  top: calc(50% - 1.5625rem);
+  left: calc(50% - 1.5625rem);
+  width: 3.125rem;
+  height: 3.125rem;
   animation: spin 20s linear infinite alternate;
 }
 
@@ -957,10 +965,10 @@ label.curious input[type="checkbox"] {
 
 .particle {
   position: absolute;
-  top: calc(50% - 8px);
-  left: calc(50% - 8px);
-  width: 16px;
-  height: 16px;
+  top: calc(50% - .5rem);
+  left: calc(50% - .5rem);
+  width: 1rem;
+  height: 1rem;
   border-radius: 50%;
 }
 
@@ -985,8 +993,8 @@ label.curious input[type="checkbox"] {
 }
 
 @keyframes size {
-  from { transform: scale(0.2); }
-  to { transform: scale(0.6); }
+  from { transform: scale(.2); }
+  to { transform: scale(.6); }
 }
 
 @keyframes position {
@@ -1002,7 +1010,7 @@ label.curious input[type="checkbox"] {
 
 @keyframes pulse {
   from { transform: scale(1); }
-  to { transform: scale(0.5); }
+  to { transform: scale(.5); }
 }
 
 /* Hard color steps: each particle cycles pink -> rose -> violet.
