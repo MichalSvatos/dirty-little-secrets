@@ -466,20 +466,21 @@ legend {
   margin-top: .125rem;
 }
 
-.pref-row--complementary-start label.pref::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(30% 300% at 0% -200%, var(--_connectorColor) 0%, transparent);
-  z-index: -1;
-}
-
+.pref-row--complementary-start label.pref::after,
 .pref-row--complementary-end label.pref::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(50% 300% at 0% 300%, var(--_connectorColor) 0%, transparent);
+  border-radius: 100vmax;
   z-index: -1;
+}
+
+.pref-row--complementary-start label.pref::after {
+  background: radial-gradient(30% 300% at 0% -200%, var(--_connectorColor) 0%, transparent);
+}
+
+.pref-row--complementary-end label.pref::after {
+  background: radial-gradient(50% 300% at 0% 300%, var(--_connectorColor) 0%, transparent);
 }
 
 label.pref {
@@ -491,7 +492,6 @@ label.pref {
   border-radius: .5rem;
   border-radius: 100vmax;
   position: relative;
-  overflow: hidden;
 
   @media (min-width: 768px) {
     width: 70%;
@@ -591,7 +591,7 @@ label.curious {
   display: flex;
   align-items: center;
   gap: .5rem;
-  margin: 0 0 6px 0;
+  margin: .375rem 0;
   padding: .125rem .75rem;
   font-size: .9em;
   color: var(--curious);
