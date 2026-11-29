@@ -167,6 +167,7 @@ commit.
 
 ### 1.1.13
 - NEW - added og:banner
+- UPDATE - preferences (sorting, new items)
 
 ### 1.1.12
 - NEW - added fun little gradient
