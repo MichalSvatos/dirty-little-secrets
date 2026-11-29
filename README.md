@@ -158,6 +158,9 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.1.15
+- TWEAK - Added a `TAP TO REVEAL ...` badge to the spilled-secret row to avoid confusion with paid apps. (Thx R✨ for pointing this out.)
+
 ### 1.1.14
 - FIX - selection sparkles are no longer clipped by `overflow: hidden`
 - FIX - increase spacing around the “curious to try” label for a better user experience

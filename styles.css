@@ -772,6 +772,42 @@ label.curious input[type="checkbox"] {
   rotate: 180deg;
 }
 
+.match.match--spill .match-head {
+  _position: relative;
+}
+
+/* Instructions (UX) */
+.match.match--spill:nth-child(1 of .match.match--spill) .badge.spilled::before {
+  content: "Tap to reveal ...";
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 1rem;
+  translate: 0% -50%;
+  background: var(--card);
+  border: 1px solid var(--curious-bg);
+  border-radius: 100vmax;
+  color: var(--curious);
+  font-size: .7rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  padding: .25rem .5rem;
+  transition: transform 100ms ease-in-out;
+  transform: rotateX(0deg);
+}
+
+.match.match--spill:hover .badge.spilled::before,
+.match.match--spill:active .badge.spilled::before {
+  transform: rotateX(90deg) !important;
+}
+
+.match--both-chose .badge.curious,
+.match--complementary .badge.curious,
+.match--give-take .badge.curious {
+  padding-inline: 0;
+}
+
 .badge {
   font-size: .7rem;
   font-weight: 700;
@@ -787,13 +823,17 @@ label.curious input[type="checkbox"] {
   color: var(--standard);
 }
 
-.badge.complementary { background: var(--complementary-bg); color: var(--complementary); }
+.badge.complementary {
+  background: var(--complementary-bg);
+  color: var(--complementary);
+}
 
 /* Top tier: both players picked both sides of an opposite pair. */
 .badge.give-take {
   background: linear-gradient(90deg, var(--accent), var(--complementary));
   color: #fff;
 }
+
 .badge.curious {
   color: var(--curious);
   display: inline-flex;

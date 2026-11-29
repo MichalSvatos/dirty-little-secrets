@@ -631,7 +631,7 @@ function wireUp() {
     if (pool.length === 0) return;
     const text = pool[Math.floor(Math.random() * pool.length)];
     const card = document.getElementById('challenge-card');
-    card.querySelector('.challenge-text').textContent = text + ' — no excuses.';
+    card.querySelector('.challenge-text').textContent = text + ' - no excuses.';
     card.classList.remove('hidden');
   });
 }
