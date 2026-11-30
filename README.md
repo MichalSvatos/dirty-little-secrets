@@ -17,23 +17,39 @@
    enters a waiting state.
 2. **Player Two** clicks **Continue**, checks preferences, and clicks
    **Reveal**.
-3. The app shows every **exact match** (both players picked the same
-   preference), and notes which players are merely *curious to try* it.
+3. The app shows every **match** — exact, complementary, or Give & take —
+   with each player's intensity (*curious to try* or `F*CK YEAH!`), and
+   any hard **`Not for me`** answers to things the partner picked.
 
 Features:
 
-- **"Curious to try"** - each checked preference reveals an optional
-  sub-checkbox as an extra parameter of the choice.
+- **Choice flags** - each checked preference reveals up to three optional
+  flags as extra parameters of the choice: *curious to try* (a milder
+  yes), `F*CK YEAH!` (the enthusiastic one - mutually exclusive with
+  curious), and **`Not for me`** (a hard no; checking it unchecks the
+  preference, so it works on rows you didn't pick either).
 - **Names** - each player can optionally enter a name, which is shown in
   the results in place of "Player 1" / "Player 2".
-- **"Spill my secrets"** - a player's "curious to try" picks appear in the
-  results as **"X's secret"** rows even when they don't match, grouped by
-  category after that category's matches.
+- **"Spill my secrets"** - a player's flagged picks (curious to try or
+  `F*CK YEAH!`) appear in the results as **"X's secret"** rows even when
+  they don't match, grouped by category after that category's matches.
 - **Three match types** - exact matches as **"Both chose"** rows;
   complementary opposites (e.g. giving ↔ receiving a massage) as
   **"Complementary"** rows; and when *both* players check *both* sides of an
   opposite pair, the pair collapses into a single **"Give & take"** row
   instead of a redundant "Complementary" row on top of two "Both chose" rows.
+- **Flags in the results** - a flagged pick gets a badge on its match row
+  (`{name} is curious to try`, `❤️‍🔥 {name}: F*CK YEAH!`), and a match
+  where **both** players chose `F*CK YEAH!` gets a special visual
+  treatment.
+- **`Not for me` in the results** - a hard no that addresses a pick the
+  partner made shows as its own **`🚫 {name}: Not for me`** row (the match
+  itself stands); on a partner's spilled secret it softens to a
+  **`{name} passed`** badge, and that secret then stays out of the
+  challenge pool.
+- **Pick a challenge** - after the reveal, a random challenge is drawn
+  from this round's matches and un-refused spilled secrets
+  (`"... - no excuses."`).
 - **Installable PWA** - add it to your home screen (browser install prompt
   or "Add to Home Screen"); works offline once it's loaded.
 
@@ -133,11 +149,13 @@ For every pair (a ∈ user 1's picks, b ∈ user 2's picks):
 
 All three match types are computed, covered by `matches.test.js`, and shown
 in the results ("Both chose", "Complementary", "Give & take"). Selections are
-collected as
-`{ id, curious }` objects, where `curious` is the "curious to try" flag;
-the flag is display-only and does not affect matching. "Spill my secrets"
-is likewise display-only: it only controls whether a player's curious
-picks show up in the results when they don't match.
+collected as `{ id, flag }` objects, where `flag` is the choice's flag
+(`"curious"`, `"yeah"`, or `null`), plus a separate `nos` list of the
+**`Not for me`** ids. Flags and nos are display-only: they never affect
+matching. "Spill my secrets" is likewise display-only: it only controls
+whether a player's flagged picks show up in the results when they don't
+match, and a no only surfaces in the results when it addresses a pick the
+partner actually made.
 
 ## TODO
 
