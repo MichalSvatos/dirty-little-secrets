@@ -1011,7 +1011,13 @@ label.no input[type="checkbox"] {
   }
 }
 
+.match:not(.match--yeah):has(.yeah.player1) {
+  background: linear-gradient(90deg, #6a0d07 0%, var(--card) 45%);
+}
 
+.match:not(.match--yeah):has(.yeah.player2) {
+  background: linear-gradient(-90deg, #6a0d07 0%, var(--card) 45%);
+}
 
 .match.match--no {
   background: #3a1212;
@@ -1080,6 +1086,7 @@ label.no input[type="checkbox"] {
   color: var(--curious);
 }
 
+.badge.yeah.player2,
 .badge.curious.player2 {
   flex-direction: row-reverse;
   margin-left: auto;

@@ -496,6 +496,23 @@ function renderResults(matches, user1, user2) {
   let lastCat = null;
   let group = null;
 
+  // Flag badge per player. For complementary and give-take matches each
+  // player's flag belongs to their own side(s) of the pair; give-take
+  // counts if either of a player's sides is flagged.
+  const flagOf = (m, sel, side) => {
+    if (m.type === 'give-take') {
+      for (const p of m.preferences) {
+        const s = sel.get(p.id);
+        if (s && s.flag) return s.flag;
+      }
+      return null;
+    }
+    // Complementary: side 0 is player 1's pick, side 1 player 2's.
+    const standard = m.type === 'standard';
+    const s = sel.get(standard ? m.preferences[0].id : m.preferences[side].id);
+    return s && s.flag ? s.flag : null;
+  };
+
   const counts = { standard: 0, complementary: 0, 'give-take': 0 };
   for (const m of matches) counts[m.type]++;
 
@@ -515,7 +532,14 @@ function renderResults(matches, user1, user2) {
     [name2, spills.filter((s) => s.player === 'player2').length],
   ].filter(([, n]) => n > 0);
 
-  // All summary badges in order: match-type badges, then spill counts.
+  // "HOT MATCH" count: matches where both players flagged F*CK YEAH! —
+  // the same rule as the match--yeah class on the rows.
+  const hotCount = matches.filter(
+    (m) => flagOf(m, sel1, 0) === 'yeah' && flagOf(m, sel2, 1) === 'yeah'
+  ).length;
+
+  // All summary badges in order: hot match count, match-type badges,
+  // then spill counts.
   // The breakdown is omitted only when every match is "exact" (an
   // "N matches — N exact" tail would just repeat the count); a lone
   // complementary or Give & take match gets its badge too.
@@ -524,6 +548,15 @@ function renderResults(matches, user1, user2) {
     (badgeDefs.length === 1 && badgeDefs[0][1] !== 'both-chose');
 
   const badges = [];
+  if (hotCount > 0) {
+    badges.push(() => {
+      const badge = document.createElement('span');
+      badge.className = 'badge yeah';
+      badge.textContent =
+        '❤️‍🔥 ' + hotCount + (hotCount === 1 ? ' HOT MATCH' : ' HOT MATCHES');
+      return badge;
+    });
+  }
   if (showBreakdown) {
     for (const [n, cls, suffix] of badgeDefs) {
       badges.push(() => {
@@ -723,24 +756,9 @@ function renderResults(matches, user1, user2) {
     }
     li.appendChild(head);
 
-    // Flag badge per player. For complementary and give-take matches each
-    // player's flag belongs to their own side(s) of the pair; give-take
-    // counts if either of a player's sides is flagged.
-    const flagOf = (sel, side) => {
-      if (m.type === 'give-take') {
-        for (const p of m.preferences) {
-          const s = sel.get(p.id);
-          if (s && s.flag) return s.flag;
-        }
-        return null;
-      }
-      // Complementary: side 0 is player 1's pick, side 1 player 2's.
-      const s = sel.get(standard ? m.preferences[0].id : m.preferences[side].id);
-      return s && s.flag ? s.flag : null;
-    };
     const flagged = [];
-    const flag1 = flagOf(sel1, 0);
-    const flag2 = flagOf(sel2, 1);
+    const flag1 = flagOf(m, sel1, 0);
+    const flag2 = flagOf(m, sel2, 1);
     if (flag1) flagged.push({ flag: flag1, name: name1, player: 'player1' });
     if (flag2) flagged.push({ flag: flag2, name: name2, player: 'player2' });
     // Both players flagged this match "FUCK YEAH!" — added on top of the

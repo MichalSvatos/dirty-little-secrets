@@ -176,6 +176,10 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.2.2
+- NEW - added `X HOT MATCH` to the summary (both players choose `❤️‍🔥 F*CK YEAH!` for the same item)
+- NEW - added horizontal gradient when only one player chooses `❤️‍🔥 F*CK YEAH!`
+
 ### 1.2.1
 - NEW - Added new class and visuals when both players choose `❤️‍🔥 F*CK YEAH!`
 - TWEAK - Changed wording from strong and maybe little kink-shamey `🚫 F*CK NO!` -> `🚫 Not for me` (Thx Kate again)
