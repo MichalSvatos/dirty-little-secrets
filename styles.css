@@ -26,6 +26,44 @@
   --curious: #fbbf24;
   --curious-bg: #3a2c12;
 
+  /* Flame / fire effects — spill flame + "HOT MATCH" border gradients */
+  --fire-base: #7f1d1d;
+  --fire-core: #f97316;
+  --fire-mid: #dc2626;
+  --fire-glow: #ff0000;
+  --fire-edge: #6a0d07;
+  --fire-deep: #b91c1c;
+  --fire-ember: #fef3c7;
+  --fire-bg: #090000;
+
+  /* "Not for me" */
+  --no: #ff5858;
+  --no-bg: #3a1212;
+  --no-border: #a01a1b;
+  --no-red: #ff3c3c;
+
+  /* Error state */
+  --error-bg: #3a1418;
+  --error-text: #ff9aa2;
+  --error-border: #5c2328;
+
+  /* Buttons */
+  --btn-bg: #2a1822;
+
+  /* Honor system (green set) */
+  --honor: #2e7b26;
+  --honor-border: #133800;
+  --honor-glow: #32cd32;
+
+  /* Card / page chrome */
+  --card-border: #a20f6a;
+  --input-bg: #150c12;
+  --bg-top: #890057;
+  --sheen-pink: #ff39b4;
+
+  --white: #fff;
+  --rainbow-green: hsl(140 90% 45%);
+
   --transition-timing: 250ms;
   --container-width: 50rem;
   --border-radius-400: .5rem;
@@ -47,7 +85,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(1200px 600px at 50% 0%, #890057 0%, var(--bg) 45%) no-repeat center top;
+  background: radial-gradient(1200px 600px at 50% 0%, var(--bg-top) 0%, var(--bg) 45%) no-repeat center top;
   background-color: var(--bg);
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
@@ -93,7 +131,7 @@ body {
   inset: -2px;
   background-image:  conic-gradient(
     from var(--angle-gradient),
-    hsl(140 90% 45%)   0%,    /* green */
+    var(--rainbow-green)   0%,    /* green */
     hsl(280 100% 60%)   4%,    /* violet */
     hsl(40 100% 55%)    8%,    /* orange */
     hsl(190 100% 45%)   16%,   /* cyan */
@@ -104,7 +142,7 @@ body {
     hsl(315 100% 55%)   61%,   /* magenta */
     hsl(15 100% 55%)    75%,   /* red */
     hsl(170 100% 40%)   84%,   /* teal */
-    hsl(140 90% 45%)    96%    /* green — matches 0%, seamless */
+    var(--rainbow-green)    96%    /* green — matches 0%, seamless */
   );
   z-index: -1;
   opacity: 1;
@@ -146,7 +184,7 @@ body {
   width: 100%;
   padding: 2rem;
   position: relative;
-  border: 1px solid #a20f6a;
+  border: 1px solid var(--card-border);
   overflow: hidden;
 }
 
@@ -164,8 +202,8 @@ body {
 .card::before {
   top: 0;
   background:
-    radial-gradient(30% 20% at 50% -11%, #ffffff, transparent),
-    radial-gradient(50% 30% at 50% -15%, #ff39b4, transparent);
+    radial-gradient(30% 20% at 50% -11%, var(--white), transparent),
+    radial-gradient(50% 30% at 50% -15%, var(--sheen-pink), transparent);
 }
 
 .card::after {
@@ -260,6 +298,7 @@ fieldset {
   padding: .75rem 1rem;
   transition: border-color var(--transition-timing) ease-in-out;
   text-shadow: none;
+  min-height: 4.75rem;
 }
 
 fieldset:hover {
@@ -279,6 +318,147 @@ legend {
   color: var(--muted);
   padding: 0 1rem;
   transition: text-shadow var(--transition-timing) ease-in-out, color var(--transition-timing) ease-in-out;
+}
+
+/* Dare gates — a dare category hides behind a checkbox and unfolds its
+   list in place, right below the gate (flat :has, one level). The rows
+   stay in the DOM: hiding is display-only, so picks survive unchecking
+   and form.reset() re-locks for free. The gate row's look is yours. */
+.dare {
+  /* TODO: Refactor - labels code is duplicated ... */
+  cursor: pointer;
+  font-size: .9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--p1-halo);
+  z-index: 1;
+  transition: color 200ms ease-in-out;
+  text-transform: uppercase;
+  padding: .5rem 1rem;
+  background: var(--card);
+  border-radius: 100vmax;
+  margin-bottom: .5rem;
+  margin-inline: auto;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+.dare:hover {
+  color: var(--white);
+}
+
+.dare:has(.dare-toggle:checked) {
+
+}
+
+.dare .dare-revealed { display: none; }
+.dare:has(.dare-toggle:checked) .dare-locked { display: none; }
+.dare:has(.dare-toggle:checked) .dare-revealed {
+  display: inline;
+  color: var(--honor-glow);
+}
+
+.dare-group {
+  position: relative;
+}
+
+.dare-group fieldset {
+  border-style: dashed;
+  border-color: var(--muted);
+}
+
+.dare-group fieldset:hover {
+  border-color: var(--white);
+}
+
+.dare-group:has(.dare-toggle:checked) fieldset {
+  border-style: solid;
+  border-color: var(--line);
+}
+
+.dare-group:has(.dare-toggle:checked) fieldset:hover {
+  border-color: var(--accent-dark);
+}
+
+.dare-group legend {
+  overflow: hidden;
+  text-indent: -10rem;
+  min-width: 4.5rem;
+}
+
+.dare-group legend::before {
+  content: '?????';
+  text-indent: 10rem;
+  position: absolute;
+}
+
+.dare-group:has(.dare-toggle:checked) legend {
+  text-indent: 0;
+}
+
+.dare-group:has(.dare-toggle:checked) legend::before {
+  display: none;
+}
+
+.dare-group .dare-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dare-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .4s ease;
+}
+
+.dare-reveal-inner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s .4s;
+}
+
+.dare-group:has(.dare-toggle:checked) .dare-reveal {
+  grid-template-rows: 1fr;
+}
+
+.dare-group:has(.dare-toggle:checked) .dare-reveal-inner {
+  visibility: visible;
+  transition: visibility 0s 0s;
+}
+
+/* The wink: shown while the gate is open, pops in a beat late. */
+.dare-group span.dare-wink {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 1rem;
+  pointer-events: none;
+  translate: -50% 0;
+  text-shadow: 0 0 10px var(--curious);
+}
+
+.dare-group:has(.dare-toggle:checked) .dare-wink {
+  display: block;
+  animation: dare-wink-in 1.2s ease .2s both;
+}
+
+@keyframes dare-wink-in {
+  from { opacity: 0; transform: none; }
+  50% { opacity: 1;  }
+  to   { opacity: 0; transform: translateY(-32px); }
 }
 
 /* Optional player-name input */
@@ -303,7 +483,7 @@ legend {
   padding: .5rem .75rem;
   border: 1px solid var(--line);
   border-radius: var(--border-radius-400);
-  background: #150c12;
+  background: var(--input-bg);
   color: var(--ink);
 }
 .name-row input:focus {
@@ -340,7 +520,7 @@ legend {
 }
 
 .spill-row label:hover {
-  color: #fff;
+  color: var(--white);
 }
 
 .spill-row label::after {
@@ -369,7 +549,7 @@ legend {
 
 .spill-row input[type="checkbox"]:checked + .spill-flame {
   filter: none;
-  text-shadow: 0 0 3px var(--curious), 0 -5px 10px var(--curious), 0 -5px 15px #ff0000;
+  text-shadow: 0 0 3px var(--curious), 0 -5px 10px var(--curious), 0 -5px 15px var(--fire-glow);
   animation: spillFlameGlow 550ms infinite alternate;
 }
 
@@ -402,7 +582,7 @@ legend {
   transition: filter 0.2s ease, transform 0.2s ease, opacity 0.2s ease-in-out;
   position: absolute;
   inset: 0;
-  background: #090000;
+  background: var(--fire-bg);
   overflow: hidden;
   pointer-events: none;
   opacity: 0;
@@ -413,14 +593,14 @@ legend {
   position: absolute;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 50% 90%, #7f1d1d, transparent 70%);
+  background: radial-gradient(circle at 50% 90%, var(--fire-base), transparent 70%);
 }
 
 .flame-flicker {
   position: absolute;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 50% 80%, #f97316 0%, #b91c1c 30%, transparent 70%);
+  background: radial-gradient(circle at 50% 80%, var(--fire-core) 0%, var(--fire-deep) 30%, transparent 70%);
   mix-blend-mode: screen;
   filter: blur(30px);
   animation: flame-flicker-anim var(--_flame-speed) infinite ease-in-out alternate;
@@ -434,10 +614,10 @@ legend {
 
 @keyframes spillFlameGlow {
   0% {
-    text-shadow: 0 0 3px var(--curious), 0 -5px 5px rgba(251, 191, 36, 31%), 0 -5px 1px #ff0000;
+    text-shadow: 0 0 3px var(--curious), 0 -5px 5px color-mix(in srgb, var(--curious) 31%, transparent), 0 -5px 1px var(--fire-glow);
   }
   100% {
-    text-shadow: 0 0 3px var(--curious), 0 -5px 6px var(--curious), 0 -5px 1px #ff0000;
+    text-shadow: 0 0 3px var(--curious), 0 -5px 6px var(--curious), 0 -5px 1px var(--fire-glow);
   }
 }
 
@@ -450,7 +630,7 @@ legend {
 }
 
 .spill-row:has(input[type="checkbox"]:checked) .spill-desc {
-  color: #fff;
+  color: var(--white);
 }
 
 .pref-row {
@@ -498,7 +678,7 @@ label.pref {
 }
 
 label.pref:hover {
-  background: rgba(214, 27, 102, 31%);
+  background: color-mix(in srgb, var(--accent-dark) 31%, transparent);
 }
 
 label.pref input[type="checkbox"] {
@@ -705,7 +885,7 @@ label.no.is-selected input[type="checkbox"] {
 }
 
 .pref-row:has(label.yeah.is-selected) label.pref {
-  background: linear-gradient(0deg, #ff3c3c, var(--curious) 75%);
+  background: linear-gradient(0deg, var(--no-red), var(--curious) 75%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -724,11 +904,11 @@ label.curious:hover {
 }
 
 label.no {
-  color: #ff5858;
+  color: var(--no);
 }
 
 label.no:hover {
-  background-color: #3a1212;
+  background-color: var(--no-bg);
 }
 
 label.yeah input[type="checkbox"],
@@ -764,22 +944,22 @@ label.no input[type="checkbox"] {
   padding: .625rem 1.25rem;
   border-radius: var(--border-radius-400);
   border: 1px solid var(--line);
-  background: #2a1822;
+  background: var(--btn-bg);
   color: var(--ink);
   cursor: pointer;
 }
-.btn:hover { background: #38222e; }
+.btn:hover { background: var(--line); }
 .btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--white);
 }
 .btn.primary:hover { background: var(--accent-dark); }
 .btn:disabled {
   opacity: .5;
   cursor: not-allowed;
 }
-.btn:disabled:hover { background: #2a1822; }
+.btn:disabled:hover { background: var(--btn-bg); }
 
 .waiting-note {
   color: var(--muted);
@@ -984,7 +1164,7 @@ label.no input[type="checkbox"] {
     inset: .5rem;
     z-index: -1;
     filter: blur(12px);
-    background: linear-gradient(0deg, #7f1d1d, #dc2626, #f97316, #fbbf24, #fef3c7, #fbbf24, #f97316, #dc2626, #7f1d1d) 0 0 / 100% 5em;
+    background: linear-gradient(0deg, var(--fire-base), var(--fire-mid), var(--fire-core), var(--curious), var(--fire-ember), var(--curious), var(--fire-core), var(--fire-mid), var(--fire-base)) 0 0 / 100% 5em;
     animation: bdr-fire-border-rise 2.5s linear infinite, pulsate-fwd 2.5s ease-in-out infinite both;;
 }
 
@@ -1034,16 +1214,16 @@ label.no input[type="checkbox"] {
 }
 
 .match:not(.match--yeah):has(.yeah.player1) {
-  background: linear-gradient(90deg, #6a0d07 0%, var(--card) 45%);
+  background: linear-gradient(90deg, var(--fire-edge) 0%, var(--card) 45%);
 }
 
 .match:not(.match--yeah):has(.yeah.player2) {
-  background: linear-gradient(-90deg, #6a0d07 0%, var(--card) 45%);
+  background: linear-gradient(-90deg, var(--fire-edge) 0%, var(--card) 45%);
 }
 
 .match.match--no {
-  background: #3a1212;
-  border-color: #a01a1b;
+  background: var(--no-bg);
+  border-color: var(--no-border);
   cursor: not-allowed;
 }
 
@@ -1056,7 +1236,7 @@ label.no input[type="checkbox"] {
 }
 
 .match.match--no .match-text {
-  color: #ff5859;
+  color: var(--no);
 }
 
 .badge {
@@ -1082,7 +1262,7 @@ label.no input[type="checkbox"] {
 /* Top tier: both players picked both sides of an opposite pair. */
 .badge.give-take {
   background: linear-gradient(90deg, var(--accent), var(--complementary));
-  color: #fff;
+  color: var(--white);
 }
 
 .badge.yeah,
@@ -1094,12 +1274,12 @@ label.no input[type="checkbox"] {
 }
 
 .badge.yeah {
-  background: linear-gradient(0deg, #ff3c3ca1, #fbbf2424 75%);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--no-red) 63%, transparent), color-mix(in srgb, var(--curious) 14%, transparent) 75%);
 }
 
 .badge.no,
 .badge.refused {
-  background: #ff5858;
+  background: var(--no);
 }
 
 /* Spilled secret: a player's curious pick revealed without a matching pick. */
@@ -1223,7 +1403,7 @@ label.no input[type="checkbox"] {
 }
 
 .why-label:hover {
-  color: #fff;
+  color: var(--white);
   text-decoration: none;
 }
 
@@ -1268,9 +1448,9 @@ label.no input[type="checkbox"] {
 
 /* Load error (e.g. opened via file:// instead of a local server) */
 .error {
-  background: #3a1418;
-  color: #ff9aa2;
-  border: 1px solid #5c2328;
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid var(--error-border);
   border-radius: var(--border-radius-400);
   padding: .75rem;
   margin-bottom: 1rem;
@@ -1449,7 +1629,7 @@ label.no input[type="checkbox"] {
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background: rgba(20, 10, 17, .92);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(5px);
 }
 
@@ -1489,18 +1669,18 @@ label.no input[type="checkbox"] {
   margin: 2rem 0 0 0;
   padding: .75rem 1rem;
   border-radius: .5rem;
-  border: 1px solid #133800;
+  border: 1px solid var(--honor-border);
   position: relative;
   overflow: hidden;
   transition: border-color var(--transition-timing) ease-in-out;
 }
 
 .honor-row:hover {
-  border-color: limegreen;
+  border-color: var(--honor-glow);
 }
 
 .honor-row legend {
-  color: #2e7b26;
+  color: var(--honor);
 }
 
 .honor-row label {
@@ -1517,7 +1697,7 @@ label.no input[type="checkbox"] {
 }
 
 .honor-row label:hover {
-  color: #fff;
+  color: var(--white);
 }
 
 .honor-row label::after {
@@ -1545,16 +1725,16 @@ label.no input[type="checkbox"] {
 }
 
 .honor-row:has(input[type="checkbox"]:checked) {
-  background: radial-gradient(100% 50% at 0% 50%, #32cd322e, transparent);
+  background: radial-gradient(100% 50% at 0% 50%, color-mix(in srgb, var(--honor-glow) 18%, transparent), transparent);
 }
 
 .honor-row input[type="checkbox"]:checked + .honor-pact {
   filter: none;
-  text-shadow: 0 0 3px #022502, 0 0px 10px limegreen, 0 0px 15px var(--curious);
+  text-shadow: 0 0 3px #022502, 0 0px 10px var(--honor-glow), 0 0px 15px var(--curious);
 }
 
 .honor-row label:has(input[type="checkbox"]:checked) {
-  color: limegreen;
+  color: var(--honor-glow);
 }
 
 .honor-desc {
@@ -1562,5 +1742,5 @@ label.no input[type="checkbox"] {
 }
 
 .honor-row label:has(input[type="checkbox"]:checked) + .honor-desc {
-  color: #fff;
+  color: var(--white);
 }

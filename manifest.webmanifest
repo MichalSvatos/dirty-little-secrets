@@ -4,7 +4,7 @@
   "description": "Two players, one dirty list. A private, on-device game of sexual compatibility — no accounts, no cookies, no trackers.",
   "start_url": ".",
   "scope": ".",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#140a11",
   "theme_color": "#140a11",

@@ -1,4 +1,8 @@
 {
+  "dareGates": [
+    { "category": "Kinks", "locked": "🔒 Everyone's fantasy. Nobody's confession.", "revealed": "🔓 Unlocked. Bold." },
+    { "category": "Niche", "locked": "🔒 Deeper. Much deeper ...", "revealed": "🔓 Now you've done it." }
+  ],
   "preferences": [
     { "id": "cuddling", "label": "Cuddling", "category": "Affection", "complements": [] },
     { "id": "kissing", "label": "Making out", "category": "Affection", "complements": [] },

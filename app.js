@@ -138,7 +138,7 @@ async function loadConfig() {
 // Each player: { name: string|null, spill: boolean,
 //                selections: [{ id, flag: 'curious'|'yeah'|null }],
 //                nos: [id] }
-const state = { byId: new Map(), user1: null, user2: null, challengePool: [] };
+const state = { byId: new Map(), dareGates: [], user1: null, user2: null, challengePool: [] };
 
 const SCREENS = ['user1', 'waiting', 'user2', 'results'];
 
@@ -187,10 +187,42 @@ function renderPreferenceForm(formId) {
     compClass.set(p.id, [...partners].some((q) => compClass.has(q)) ? 'end' : 'start');
   }
 
-  form.innerHTML = '';
-  for (const [category, prefs] of groups) {
+  /** One category's fieldset — shared by the regular categories and the
+   *  dare gates below (identical rows, flag wiring and all). With a gate,
+   *  the fieldset itself stays visible (legend + gate row) and only the
+   *  rows collapse, right under the gate. */
+  const buildFieldset = (category, prefs, gate) => {
     const fieldset = document.createElement('fieldset');
     fieldset.innerHTML = '<legend>' + escapeHtml(category) + '</legend>';
+
+    let rowParent = fieldset;
+    if (gate) {
+      // Gate row + wink live inside the fieldset, after the legend, so a
+      // dare category looks like every other one — only its content is
+      // hidden. The locked ↔ revealed label swap is pure CSS via :has.
+      const label = document.createElement('label');
+      label.className = 'dare';
+      label.innerHTML =
+        '<input type="checkbox" class="dare-toggle"> ' +
+        '<span class="dare-locked">' + escapeHtml(gate.locked) + '</span>' +
+        '<span class="dare-revealed">' + escapeHtml(gate.revealed) + '</span>';
+      fieldset.appendChild(label);
+
+      // The wink: a one-liner shown while the gate is open (CSS-only).
+      const wink = document.createElement('span');
+      wink.className = 'dare-wink badge curious';
+      wink.textContent = "+1 bravery";
+      fieldset.appendChild(wink);
+
+      const reveal = document.createElement('div');
+      reveal.className = 'dare-reveal';
+      const inner = document.createElement('div');
+      inner.className = 'dare-reveal-inner';
+      reveal.appendChild(inner);
+      fieldset.appendChild(reveal);
+      rowParent = inner;
+    }
+
     for (const p of prefs) {
       const row = document.createElement('div');
       row.className = 'pref-row';
@@ -314,9 +346,32 @@ function renderPreferenceForm(formId) {
       flags.appendChild(curious);
       flags.appendChild(no);
       row.appendChild(flags);
-      fieldset.appendChild(row);
+      rowParent.appendChild(row);
     }
-    form.appendChild(fieldset);
+    return fieldset;
+  };
+
+  form.innerHTML = '';
+  const dareCategories = new Set(state.dareGates.map((g) => g.category));
+  for (const [category, prefs] of groups) {
+    if (dareCategories.has(category)) continue;
+    form.appendChild(buildFieldset(category, prefs));
+  }
+
+  // Dare gates: each category renders as a normal fieldset (legend
+  // always visible) with a gate row under the legend; only the rows
+  // collapse behind the gate. Rendered after the regular categories, so
+  // both gates sit at the end of the form — just above "Spill my
+  // secrets". Display-only: hiding never clears picks, and form.reset()
+  // re-locks by unchecking the toggles.
+  for (const gate of state.dareGates) {
+    const prefs = groups.get(gate.category);
+    if (!prefs) continue;
+
+    const group = document.createElement('div');
+    group.className = 'dare-group';
+    group.appendChild(buildFieldset(gate.category, prefs, gate));
+    form.appendChild(group);
   }
 }
 
@@ -907,8 +962,9 @@ function init() {
   }
 
   loadConfig()
-    .then(({ byId }) => {
+    .then(({ config, byId }) => {
       state.byId = byId;
+      state.dareGates = Array.isArray(config.dareGates) ? config.dareGates : [];
       renderPreferenceForm('user1-form');
       renderPreferenceForm('user2-form');
       wireUp();

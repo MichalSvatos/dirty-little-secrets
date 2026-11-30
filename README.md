@@ -13,8 +13,9 @@
 
 **A two-player game of sexual compatibility for one shared device:**
 
-1. **Player One** checks preferences and clicks **Hand it over** → the app
-   enters a waiting state.
+1. **Player One** checks preferences — and optionally takes the **dare**
+   to unlock the deeper categories — then clicks **Hand it over** → the
+   app enters a waiting state.
 2. **Player Two** clicks **Continue**, checks preferences, and clicks
    **Reveal**.
 3. The app shows every **match** — exact, complementary, or Give & take —
@@ -30,6 +31,11 @@ Features:
   preference, so it works on rows you didn't pick either).
 - **Names** - each player can optionally enter a name, which is shown in
   the results in place of "Player 1" / "Player 2".
+- **The dare** - the deep-cut categories (Kinks and Niche) sit at the end
+  of each list with their rows hidden behind a dare row under the
+  category heading. Tapping it unfolds the list in place, right below
+  the gate — each player dares independently, and re-locking never
+  clears a pick (hiding is display-only).
 - **"Spill my secrets"** - a player's flagged picks (curious to try or
   `F*CK YEAH!`) appear in the results as **"X's secret"** rows even when
   they don't match, grouped by category after that category's matches.
@@ -104,7 +110,7 @@ node matches.test.js
 | `index.html`         | The four screens (user 1, waiting, user 2, results) |
 | `app.js`             | Config loading, screen flow, matching logic          |
 | `styles.css`         | Plain CSS, no frameworks                             |
-| `preferences.json`   | **All** preference options + complementary pairs    |
+| `preferences.json`   | **All** preference options + complementary pairs + dare gates |
 | `manifest.webmanifest` | PWA manifest - name, icons, standalone display    |
 | `sw.js`              | Service worker: precaches the shell (offline), `preferences.json` network-first |
 | `assets/`            | Fonts (vegan-style) + icons (favicon, PWA, iOS)     |
@@ -114,6 +120,13 @@ node matches.test.js
 
 ```json
 {
+  "dareGates": [
+    {
+      "category": "Kinks",                  // hide this category behind a dare
+      "locked": "🔒 ...",                   // gate text while hidden
+      "revealed": "🔓 Revealed. Nice."      // gate text once opened
+    }
+  ],
   "preferences": [
     {
       "id": "massage_give",                 // stable key used by the logic
@@ -136,6 +149,12 @@ listing each other's ids in `complements` (or just one side). No changes to
 `app.js` are needed. The config is validated on load (unique ids, valid
 complement references) and errors are shown in the UI.
 
+Hiding a category behind a dare = listing it in `dareGates` with its
+`locked` / `revealed` copy. The category leaves its original spot, and one
+gate per entry is rendered at the end of the form, in config order. Each
+player unlocks their own gates, and unlocking is display-only — picks
+survive re-locking.
+
 ## Matching rules (`computeMatches`)
 
 For every pair (a ∈ user 1's picks, b ∈ user 2's picks):
@@ -152,10 +171,11 @@ in the results ("Both chose", "Complementary", "Give & take"). Selections are
 collected as `{ id, flag }` objects, where `flag` is the choice's flag
 (`"curious"`, `"yeah"`, or `null`), plus a separate `nos` list of the
 **`Not for me`** ids. Flags and nos are display-only: they never affect
-matching. "Spill my secrets" is likewise display-only: it only controls
-whether a player's flagged picks show up in the results when they don't
-match, and a no only surfaces in the results when it addresses a pick the
-partner actually made.
+matching. The dare gates are display-only too — they only control when a
+category's checkboxes unfold on the form. "Spill my secrets" is likewise
+display-only: it only controls whether a player's flagged picks show up in
+the results when they don't match, and a no only surfaces in the results
+when it addresses a pick the partner actually made.
 
 ## TODO
 
@@ -175,6 +195,11 @@ Ideas, in no particular order, no promises:
 
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
+
+### 1.3.0
+- NEW - "Dare gate" — KINKS and NICHE categories are now "secret" and must be revealed by the user to declutter the UI and hide potentially triggering content.
+- TWEAK - Android PWA is now full screen
+- TWEAK - tiny refactoring (CSS vars)
 
 ### 1.2.3
 - NEW - new copy for the compatibility verdicts, styling
