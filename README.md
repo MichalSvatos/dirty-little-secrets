@@ -158,8 +158,12 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.2.1
+- NEW - Added new class and visuals when both players choose `❤️‍🔥 F*CK YEAH!`
+- TWEAK - Changed wording from strong and maybe little kink-shamey `🚫 F*CK NO!` -> `🚫 Not for me` (Thx Kate again)
+
 ### 1.2.0
-- NEW - Added two new choice parameters: `F*CK YEAH!` and `F*CK NO!`. (Thx Kate for the feedback)
+- NEW - Added two new choice parameters: `❤️‍🔥 F*CK YEAH!` and `🚫 F*CK NO!`. (Thx Kate for the feedback)
 
 ### 1.1.15
 - TWEAK - Added a `TAP TO REVEAL ...` badge to the spilled-secret row to avoid confusion with paid apps. (Thx R✨ for pointing this out.)

@@ -221,7 +221,7 @@ function renderPreferenceForm(formId) {
         '<input type="checkbox"> ' +
         '<span>FUCK YEAH!</span>';
 
-      // "FUCK NO!" — a hard no, exclusive with the pick and with both
+      // "Not for me!" — a hard no, exclusive with the pick and with both
       // yes-flavors. Revealed with the other flags once the row is picked;
       // a CHECKED no keeps itself visible (it holds the row's state) even
       // though the pick is off.
@@ -230,7 +230,7 @@ function renderPreferenceForm(formId) {
       no.dataset.noFor = p.id;
       no.innerHTML =
         '<input type="checkbox"> ' +
-        '<span>FUCK NO!</span>';
+        '<span>Not for me</span>';
 
       // The three flag chips, grouped so CSS can lay them out as one unit.
       const flags = document.createElement('div');
@@ -342,7 +342,7 @@ function collectSelection(formId) {
   return selections;
 }
 
-/** @returns {string[]} The "FUCK NO!" ids — independent of the picks. */
+/** @returns {string[]} The "Not for me!" ids — independent of the picks. */
 function collectNos(formId) {
   const form = document.getElementById(formId);
   const nos = [];
@@ -373,7 +373,7 @@ function resetForms() {
     // Re-arm the honor gate for the next round.
     document.getElementById(honorId).checked = false;
     // form.reset() leaves revealed flag rows visible — hide them again.
-    // (A checked "FUCK NO!" also implies its row was revealed.)
+    // (A checked "Not for me!" also implies its row was revealed.)
     form.querySelectorAll('label.curious, label.yeah, label.no').forEach((el) => {
       el.classList.add('hidden');
       el.classList.remove('is-selected');
@@ -421,7 +421,7 @@ function renderResults(matches, user1, user2) {
     }
   }
 
-  // "FUCK NO" rows: a hard no on a preference the partner DID pick.
+  // "Not for me" rows: a hard no on a preference the partner DID pick.
   // One-sided plain picks stay invisible, so a no only surfaces when it
   // actually addresses the other player's pick. A no on the opposite side
   // of a matched pair (e.g. "no to giving" while the pair matched on
@@ -458,7 +458,7 @@ function renderResults(matches, user1, user2) {
   }
 
   // Every row in the list: real matches first, spilled secrets then,
-  // "FUCK NO" rows last.
+  // "Not for me" rows last.
   const rows = [
     ...matches.map((m) => ({ kind: 'match', m })),
     ...spills.map((sp) => ({ kind: 'spill', ...sp })),
@@ -467,7 +467,7 @@ function renderResults(matches, user1, user2) {
 
   // Grouped by category (config order); within a category: exact matches
   // first, complementary pairs after, give & take, spilled secrets,
-  // then "FUCK NO" rows.
+  // then "Not for me" rows.
   const rank = { standard: 0, complementary: 1, 'give-take': 2, spill: 3, no: 4 };
   const categoryOf = (r) =>
     (r.kind === 'match' ? r.m.preferences[0] : r.pref).category || 'General';
@@ -642,7 +642,7 @@ function renderResults(matches, user1, user2) {
     }
 
     if (r.kind === 'no') {
-      // "FUCK NO" on a preference the partner picked. Never a challenge,
+      // "Not for me" on a preference the partner picked. Never a challenge,
       // so it stays out of the pool.
       li.classList.add('match--no');
       const head = document.createElement('div');
@@ -655,7 +655,7 @@ function renderResults(matches, user1, user2) {
       // Static structure + escaped name — safe for innerHTML.
       badge.innerHTML =
         '<span class="arrow">🚫</span> <span>' +
-        escapeHtml(r.name) + ': FUCK NO!</span>';
+        escapeHtml(r.name) + ': Not for me</span>';
       head.appendChild(text);
       head.appendChild(badge);
       li.appendChild(head);
@@ -743,10 +743,14 @@ function renderResults(matches, user1, user2) {
     const flag2 = flagOf(sel2, 1);
     if (flag1) flagged.push({ flag: flag1, name: name1, player: 'player1' });
     if (flag2) flagged.push({ flag: flag2, name: name2, player: 'player2' });
+    // Both players flagged this match "FUCK YEAH!" — added on top of the
+    // type class (match--both-chose / -complementary / -give-take), never
+    // replacing it. Mirrors the badges: only yeah+yeah qualifies.
+    if (flag1 === 'yeah' && flag2 === 'yeah') li.classList.add('match--yeah');
     // Hard nos never ride a match row: a no is exclusive with a pick, so
     // it can only land on the partner's side of a pair — which doesn't
     // address this match (it'd read as the player contradicting their
-    // own flagged side). Those nos get their own "FUCK NO" rows instead.
+    // own flagged side). Those nos get their own "Not for me" rows instead.
 
     if (flagged.length > 0) {
       const tagRow = document.createElement('div');
