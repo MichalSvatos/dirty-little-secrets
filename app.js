@@ -594,18 +594,50 @@ function renderResults(matches, user1, user2) {
   });
 
   // Compatibility verdict: share of the union of both lists that matched.
+  // Two lines — the stat with a short punch, then a randomized P.S. so a
+  // second reveal with the same lists isn't a repeat performance.
   const union = new Set([
     ...user1.selections.map((s) => s.id),
     ...user2.selections.map((s) => s.id),
   ]);
   const pct = Math.round((matchedIds.size / union.size) * 100);
-  const tier =
-    pct >= 100 ? 'inextricable.' :
-    pct >= 75 ? 'a deadly combination.' :
-    pct >= 50 ? 'a dangerous amount.' :
-    pct >= 25 ? 'getting dangerous.' :
-    'a curious pair.';
-  verdict.textContent = 'You share ' + pct + '% of your secrets — ' + tier;
+  const rest = 100 - pct;
+  // Tiers: [min pct, line-one tail, P.S. variants]. "rest" is the
+  // unshared share, interpolated into the P.S. lines.
+  const tiers = [
+    [100, 'every single one. Nothing left to negotiate — only to schedule.', [
+      'Nobody left anything hidden. Bold. Efficient. We respect it.',
+      'A perfect score. The app is legally required to be proud.',
+      'Statistically, you two are one person with two accounts.',
+    ]],
+    [75, 'that’s the percentage where eye contact in public stops being a coincidence.', [
+      `The other ${rest}% is where the plot twist lives.`,
+      'Deadly enough to be a problem. Keep going.',
+      `The other ${rest}%? Classified. Next round, maybe.`,
+    ]],
+    [50, 'roughly half. The other half is the dare.', [
+      `The other ${rest}% is the homework.`,
+      'Half a match is how good stories start.',
+      'Enough to be dangerous. Enough to be interesting.',
+    ]],
+    [25, 'a fine foundation for a very long, interesting argument.', [
+      'Different, apparently. That’s a feature, not a bug.',
+      `The ${rest}% gap is where the banter lives.`,
+      'Low overlap, high stakes. It works in your favor.',
+    ]],
+    [0, 'you clearly went to different lives. Good taste in games, apparently shared.', [
+      'Next round, tick “Spill my secrets”: curiosity compounds.',
+      'The unshared part isn’t a problem. It’s a to-do list.',
+      `The ${rest}% gap is not a problem. It’s a playlist.`,
+    ]],
+  ];
+  const tier = tiers.find(([min]) => pct >= min);
+  const ps = tier[2][Math.floor(Math.random() * tier[2].length)];
+  verdict.textContent = 'You share ' + pct + '% of your secrets — ' + tier[1];
+  const psLine = document.createElement('span');
+  psLine.className = 'verdict-ps';
+  psLine.textContent = 'P.S. - ' + ps;
+  verdict.appendChild(psLine);
   verdict.classList.remove('hidden');
 
   // Challenge pool: one entry per rendered row (matches + spilled secrets).

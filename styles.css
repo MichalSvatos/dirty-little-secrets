@@ -790,10 +790,27 @@ label.no input[type="checkbox"] {
 
 /* Compatibility verdict under the summary */
 .verdict {
-  margin: 0 0 1rem;
+  margin: 0 auto 1rem;
   text-align: center;
-  color: var(--muted);
+  color: var(--ink);
   font-style: italic;
+  border: 1px solid var(--line);
+  border-radius: var(--border-radius-800);
+  padding: 1rem;
+  text-wrap-style: balance;
+  max-width: 33rem;
+  background-color: var(--card);
+}
+
+/* The verdict's randomized P.S. line (verdict tiers in app.js). */
+.verdict-ps {
+  display: block;
+  font-size: .9rem;
+  color: var(--muted);
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  margin-inline: 1rem;
 }
 
 /* Tonight's challenge — one random row, worn like a dare.
