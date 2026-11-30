@@ -136,8 +136,11 @@ body {
 .card {
   border-radius: 3rem;
   box-shadow:
-    0 12px 40px color-mix(in srgb, var(--accent) 94%, transparent),
-    0 0 80px color-mix(in srgb, var(--complementary) 13%, transparent),
+    0 18px 40px rgba(0, 0, 0, .35),
+    0 0 10px color-mix(in srgb, var(--accent) 70%, transparent),
+    0 0 32px color-mix(in srgb, var(--accent) 35%, transparent),
+    0 0 80px color-mix(in srgb, var(--complementary) 25%, transparent),
+    0 0 140px color-mix(in srgb, var(--complementary) 15%, transparent),
     inset 0 0 16px color-mix(in srgb, var(--accent-dark) 85%, transparent);
   max-width: var(--container-width);
   width: 100%;
@@ -474,10 +477,12 @@ legend {
 
 .pref-row--complementary-start label.pref::after {
   background: radial-gradient(30% 300% at 0% -200%, var(--_connectorColor) 0%, transparent);
+  border-bottom-left-radius: 0;
 }
 
 .pref-row--complementary-end label.pref::after {
   background: radial-gradient(50% 300% at 0% 300%, var(--_connectorColor) 0%, transparent);
+  border-top-left-radius: 0;
 }
 
 label.pref {
