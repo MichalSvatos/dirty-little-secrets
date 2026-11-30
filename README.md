@@ -158,6 +158,9 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.2.0
+- NEW - Added two new choice parameters: `F*CK YEAH!` and `F*CK NO!`. (Thx Kate for the feedback)
+
 ### 1.1.15
 - TWEAK - Added a `TAP TO REVEAL ...` badge to the spilled-secret row to avoid confusion with paid apps. (Thx R✨ for pointing this out.)
 

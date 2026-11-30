@@ -135,7 +135,9 @@ async function loadConfig() {
  * App state + screens
  * ------------------------------------------------------------ */
 
-// Each player: { name: string|null, spill: boolean, selections: [{ id, curious }] }
+// Each player: { name: string|null, spill: boolean,
+//                selections: [{ id, flag: 'curious'|'yeah'|null }],
+//                nos: [id] }
 const state = { byId: new Map(), user1: null, user2: null, challengePool: [] };
 
 const SCREENS = ['user1', 'waiting', 'user2', 'results'];
@@ -202,31 +204,123 @@ function renderPreferenceForm(formId) {
         '<input type="checkbox" value="' + escapeHtml(p.id) + '"> ' +
         '<span class="sparkles"></span><span class="text">' + escapeHtml(p.label) + '</span>';
 
-      // "Curious to try" — revealed only after the preference is checked.
+      // "Curious to try" / "FUCK YEAH!" — revealed only after the
+      // preference is checked; two intensities of the same yes, so
+      // mutually exclusive with each other.
       const curious = document.createElement('label');
-      curious.className = 'curious hidden';
+      curious.className = 'curious hidden not-selected';
       curious.dataset.curiousFor = p.id;
       curious.innerHTML =
         '<input type="checkbox"> ' +
         '<span>Curious to try</span>';
 
+      const yeah = document.createElement('label');
+      yeah.className = 'yeah hidden not-selected';
+      yeah.dataset.yeahFor = p.id;
+      yeah.innerHTML =
+        '<input type="checkbox"> ' +
+        '<span>FUCK YEAH!</span>';
+
+      // "FUCK NO!" — a hard no, exclusive with the pick and with both
+      // yes-flavors. Revealed with the other flags once the row is picked;
+      // a CHECKED no keeps itself visible (it holds the row's state) even
+      // though the pick is off.
+      const no = document.createElement('label');
+      no.className = 'no hidden not-selected';
+      no.dataset.noFor = p.id;
+      no.innerHTML =
+        '<input type="checkbox"> ' +
+        '<span>FUCK NO!</span>';
+
+      // The three flag chips, grouped so CSS can lay them out as one unit.
+      const flags = document.createElement('div');
+      flags.className = 'pref-flags';
+
       const main = label.querySelector('input');
-      main.addEventListener('change', () => {
-        curious.classList.toggle('hidden', !main.checked);
-        if (!main.checked) {
-          curious.querySelector('input').checked = false;
+      const curiousInput = curious.querySelector('input');
+      const yeahInput = yeah.querySelector('input');
+      const noInput = no.querySelector('input');
+
+      const hideYesFlags = () => {
+        curiousInput.checked = false;
+        yeahInput.checked = false;
+        curious.classList.add('hidden');
+        yeah.classList.add('hidden');
+      };
+
+      // While all three flag labels are hidden, the wrapper carries
+      // .hidden so CSS can hide the empty flag box.
+      const syncFlagsHidden = () =>
+        flags.classList.toggle(
+          'hidden',
+          curious.classList.contains('hidden') &&
+            yeah.classList.contains('hidden') &&
+            no.classList.contains('hidden')
+        );
+
+      // Reflect each flag's checkbox state on its label so CSS can style
+      // selected chips. Any handler that changes a checked state (including
+      // programmatically, which doesn't fire change events) re-syncs.
+      const syncSelection = () => {
+        for (const [input, el] of [
+          [curiousInput, curious],
+          [yeahInput, yeah],
+          [noInput, no],
+        ]) {
+          el.classList.toggle('is-selected', input.checked);
+          el.classList.toggle('not-selected', !input.checked);
         }
+      };
+
+      main.addEventListener('change', () => {
+        if (main.checked) {
+          noInput.checked = false;
+          curious.classList.remove('hidden');
+          yeah.classList.remove('hidden');
+          no.classList.remove('hidden');
+        } else {
+          hideYesFlags();
+          if (!noInput.checked) no.classList.add('hidden');
+        }
+        syncFlagsHidden();
+        syncSelection();
+      });
+      noInput.addEventListener('change', () => {
+        if (noInput.checked) {
+          main.checked = false;
+          hideYesFlags();
+        } else {
+          // The pick is off here (a checked no always implies it), so the
+          // row returns to its blank state.
+          no.classList.add('hidden');
+        }
+        syncFlagsHidden();
+        syncSelection();
+      });
+      curiousInput.addEventListener('change', () => {
+        if (curiousInput.checked) yeahInput.checked = false;
+        syncSelection();
+      });
+      yeahInput.addEventListener('change', () => {
+        if (yeahInput.checked) curiousInput.checked = false;
+        syncSelection();
       });
 
+      // Rows start blank, so the flag box starts hidden too.
+      syncFlagsHidden();
+
       row.appendChild(label);
-      row.appendChild(curious);
+      flags.appendChild(yeah);
+      flags.appendChild(curious);
+      flags.appendChild(no);
+      row.appendChild(flags);
       fieldset.appendChild(row);
     }
     form.appendChild(fieldset);
   }
 }
 
-/** @returns {Array<{id: string, curious: boolean}>} */
+/** @returns {Array<{id: string, flag: 'curious'|'yeah'|null}>} */
 function collectSelection(formId) {
   const form = document.getElementById(formId);
   const selections = [];
@@ -235,12 +329,27 @@ function collectSelection(formId) {
     const curiousBox = form.querySelector(
       'label.curious[data-curious-for="' + main.value + '"] input'
     );
+    const yeahBox = form.querySelector(
+      'label.yeah[data-yeah-for="' + main.value + '"] input'
+    );
     selections.push({
       id: main.value,
-      curious: !!(curiousBox && curiousBox.checked),
+      flag: yeahBox && yeahBox.checked
+        ? 'yeah'
+        : curiousBox && curiousBox.checked ? 'curious' : null,
     });
   }
   return selections;
+}
+
+/** @returns {string[]} The "FUCK NO!" ids — independent of the picks. */
+function collectNos(formId) {
+  const form = document.getElementById(formId);
+  const nos = [];
+  for (const box of form.querySelectorAll('label.no input')) {
+    if (box.checked) nos.push(box.closest('label.no').dataset.noFor);
+  }
+  return nos;
 }
 
 /** Read the optional player-name input. Empty -> null. */
@@ -263,8 +372,15 @@ function resetForms() {
     document.getElementById(spillId).checked = false;
     // Re-arm the honor gate for the next round.
     document.getElementById(honorId).checked = false;
-    // form.reset() leaves revealed "curious" rows visible — hide them again.
-    form.querySelectorAll('label.curious').forEach((el) => {
+    // form.reset() leaves revealed flag rows visible — hide them again.
+    // (A checked "FUCK NO!" also implies its row was revealed.)
+    form.querySelectorAll('label.curious, label.yeah, label.no').forEach((el) => {
+      el.classList.add('hidden');
+      el.classList.remove('is-selected');
+      el.classList.add('not-selected');
+    });
+    // Every flag box is empty again, so hide them too.
+    form.querySelectorAll('.pref-flags').forEach((el) => {
       el.classList.add('hidden');
     });
   }
@@ -286,8 +402,9 @@ function renderResults(matches, user1, user2) {
   const name1 = user1.name || 'Player 1';
   const name2 = user2.name || 'Player 2';
 
-  // Spilled secrets: for each player who opted in, every "curious to try"
-  // pick that did NOT produce a match becomes its own row in the list.
+  // Spilled secrets: for each player who opted in, every flagged
+  // ("curious to try" / "FUCK YEAH!") pick that did NOT produce a match
+  // becomes its own row in the list.
   const matchedIds = new Set();
   for (const m of matches) for (const p of m.preferences) matchedIds.add(p.id);
   const spills = [];
@@ -297,14 +414,35 @@ function renderResults(matches, user1, user2) {
   ]) {
     if (!user.spill) continue;
     for (const s of user.selections) {
-      if (!s.curious || matchedIds.has(s.id)) continue;
+      if (!s.flag || matchedIds.has(s.id)) continue;
       const pref = state.byId.get(s.id);
       if (!pref) continue;
-      spills.push({ pref, name, player });
+      spills.push({ pref, name, player, flag: s.flag });
     }
   }
 
-  if (matches.length === 0 && spills.length === 0) {
+  // "FUCK NO" rows: a hard no on a preference the partner DID pick.
+  // One-sided plain picks stay invisible, so a no only surfaces when it
+  // actually addresses the other player's pick. A no on the opposite side
+  // of a matched pair (e.g. "no to giving" while the pair matched on
+  // "getting") gets its own row here — the match stands, the boundary
+  // still gets a visible response. A no on a spilled secret already shows
+  // as the "passed" badge on the spill row, so spill ids are excluded.
+  const spillIds = new Set(spills.map((sp) => sp.pref.id));
+  const noRows = [];
+  for (const [user, partner, name, player] of [
+    [user1, user2, name1, 'player1'],
+    [user2, user1, name2, 'player2'],
+  ]) {
+    for (const id of user.nos || []) {
+      if (!partner.selections.some((s) => s.id === id)) continue;
+      if (spillIds.has(id)) continue;
+      const pref = state.byId.get(id);
+      if (pref) noRows.push({ pref, name, player });
+    }
+  }
+
+  if (matches.length === 0 && spills.length === 0 && noRows.length === 0) {
     summary.textContent = 'Zero matches.';
     challengeBtn.disabled = true;
     state.challengePool = [];
@@ -314,23 +452,26 @@ function renderResults(matches, user1, user2) {
     list.appendChild(p);
     const p2 = document.createElement('p');
     p2.className = 'no-matches text-center spilled';
-    p2.textContent = 'P.S. - Next round, tick “Spill my secrets”: your curious picks are a fine conversation starter.';
+    p2.textContent = 'P.S. - Next round, tick “Spill my secrets”: your flagged picks are a fine conversation starter.';
     list.appendChild(p2);
     return;
   }
 
-  // Every row in the list: real matches first, spilled secrets last.
+  // Every row in the list: real matches first, spilled secrets then,
+  // "FUCK NO" rows last.
   const rows = [
     ...matches.map((m) => ({ kind: 'match', m })),
     ...spills.map((sp) => ({ kind: 'spill', ...sp })),
+    ...noRows.map((nr) => ({ kind: 'no', ...nr })),
   ];
 
   // Grouped by category (config order); within a category: exact matches
-  // first, complementary pairs after, give & take, spilled secrets last.
-  const rank = { standard: 0, complementary: 1, 'give-take': 2, spill: 3 };
+  // first, complementary pairs after, give & take, spilled secrets,
+  // then "FUCK NO" rows.
+  const rank = { standard: 0, complementary: 1, 'give-take': 2, spill: 3, no: 4 };
   const categoryOf = (r) =>
     (r.kind === 'match' ? r.m.preferences[0] : r.pref).category || 'General';
-  const rankOf = (r) => (r.kind === 'match' ? rank[r.m.type] : rank.spill);
+  const rankOf = (r) => (r.kind === 'match' ? rank[r.m.type] : rank[r.kind]);
 
   // Category order follows the config; falls back to first-seen order.
   const configCats = [];
@@ -460,7 +601,12 @@ function renderResults(matches, user1, user2) {
     if (r.kind === 'spill') {
       // Spilled secret: the label + a badge naming the player who shared it.
       li.classList.add('match--spill');
-      challengePool.push(r.name + ' tries ' + r.pref.label);
+      // The partner's hard no on this secret — softened to a "pass". A
+      // passed-on secret is not a challenge, so it stays out of the pool.
+      const other = r.player === 'player1' ? user2 : user1;
+      const otherName = r.player === 'player1' ? name2 : name1;
+      const passed = (other.nos || []).includes(r.pref.id);
+      if (!passed) challengePool.push(r.name + ' tries ' + r.pref.label);
       const head = document.createElement('div');
       head.className = 'match-head';
       const text = document.createElement('span');
@@ -472,6 +618,44 @@ function renderResults(matches, user1, user2) {
       badge.innerHTML =
         '<span class="arrow">🔥</span> <span>' +
         escapeHtml(r.name) + '&rsquo;s secret</span>';
+      head.appendChild(text);
+      head.appendChild(badge);
+      // A "FUCK YEAH!" spill keeps the secret badge; the yeah rides along
+      // as an extra badge.
+      if (r.flag === 'yeah') {
+        const yeah = document.createElement('span');
+        yeah.className = 'badge yeah';
+        yeah.innerHTML = '<span class="arrow">❤️‍🔥</span> <span>FUCK YEAH!</span>';
+        head.appendChild(yeah);
+      }
+      if (passed) {
+        const refused = document.createElement('span');
+        refused.className = 'badge refused';
+        refused.innerHTML =
+          '<span class="arrow">🚫</span> <span>' +
+          escapeHtml(otherName) + ' passed</span>';
+        head.appendChild(refused);
+      }
+      li.appendChild(head);
+      group.appendChild(li);
+      continue;
+    }
+
+    if (r.kind === 'no') {
+      // "FUCK NO" on a preference the partner picked. Never a challenge,
+      // so it stays out of the pool.
+      li.classList.add('match--no');
+      const head = document.createElement('div');
+      head.className = 'match-head';
+      const text = document.createElement('span');
+      text.className = 'match-text';
+      text.textContent = r.pref.label;
+      const badge = document.createElement('span');
+      badge.className = 'badge no';
+      // Static structure + escaped name — safe for innerHTML.
+      badge.innerHTML =
+        '<span class="arrow">🚫</span> <span>' +
+        escapeHtml(r.name) + ': FUCK NO!</span>';
       head.appendChild(text);
       head.appendChild(badge);
       li.appendChild(head);
@@ -539,31 +723,44 @@ function renderResults(matches, user1, user2) {
     }
     li.appendChild(head);
 
-    // "Curious to try" badge per player. For complementary and give-take
-    // matches each player's flag belongs to their own side(s) of the pair;
-    // give-take counts if either of a player's sides is flagged.
-    const curiousFor = (sel, side) => {
+    // Flag badge per player. For complementary and give-take matches each
+    // player's flag belongs to their own side(s) of the pair; give-take
+    // counts if either of a player's sides is flagged.
+    const flagOf = (sel, side) => {
       if (m.type === 'give-take') {
-        return m.preferences.some((p) => {
+        for (const p of m.preferences) {
           const s = sel.get(p.id);
-          return !!(s && s.curious);
-        });
+          if (s && s.flag) return s.flag;
+        }
+        return null;
       }
       // Complementary: side 0 is player 1's pick, side 1 player 2's.
       const s = sel.get(standard ? m.preferences[0].id : m.preferences[side].id);
-      return !!(s && s.curious);
+      return s && s.flag ? s.flag : null;
     };
-    const curious = [];
-    if (curiousFor(sel1, 0)) curious.push({ name: name1, player: 'player1' });
-    if (curiousFor(sel2, 1)) curious.push({ name: name2, player: 'player2' });
-    if (curious.length > 0) {
+    const flagged = [];
+    const flag1 = flagOf(sel1, 0);
+    const flag2 = flagOf(sel2, 1);
+    if (flag1) flagged.push({ flag: flag1, name: name1, player: 'player1' });
+    if (flag2) flagged.push({ flag: flag2, name: name2, player: 'player2' });
+    // Hard nos never ride a match row: a no is exclusive with a pick, so
+    // it can only land on the partner's side of a pair — which doesn't
+    // address this match (it'd read as the player contradicting their
+    // own flagged side). Those nos get their own "FUCK NO" rows instead.
+
+    if (flagged.length > 0) {
       const tagRow = document.createElement('div');
       tagRow.className = 'match-tags';
-      for (const c of curious) {
+      for (const f of flagged) {
         const tag = document.createElement('span');
-        tag.className = 'badge curious ' + c.player;
         // Name is user input — escape it before interpolating into innerHTML.
-        tag.innerHTML = '<span>🔥</span> ' + escapeHtml(c.name) + ' is curious to try';
+        if (f.flag === 'curious') {
+          tag.className = 'badge curious ' + f.player;
+          tag.innerHTML = '<span>🔥</span> ' + escapeHtml(f.name) + ' is curious to try';
+        } else {
+          tag.className = 'badge yeah ' + f.player;
+          tag.innerHTML = '<span>❤️‍🔥</span> ' + escapeHtml(f.name) + ': FUCK YEAH!';
+        }
         tagRow.appendChild(tag);
       }
       li.appendChild(tagRow);
@@ -585,6 +782,7 @@ function wireUp() {
       name: readName('user1-name'),
       spill: document.getElementById('user1-spill').checked,
       selections: collectSelection('user1-form'),
+      nos: collectNos('user1-form'),
     };
     showScreen('waiting');
   });
@@ -601,6 +799,7 @@ function wireUp() {
       name: readName('user2-name'),
       spill: document.getElementById('user2-spill').checked,
       selections: collectSelection('user2-form'),
+      nos: collectNos('user2-form'),
     };
     renderResults(
       computeMatches(

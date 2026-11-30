@@ -453,13 +453,10 @@ legend {
 .pref-row {
   --_connectorColor: var(--accent-dark);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
   position: relative;
-
-  @media (min-width: 768px) {
-    flex-direction: row;
-    justify-content: space-between;
-  }
 }
 
 .pref-row + .pref-row {
@@ -487,15 +484,12 @@ label.pref {
   display: flex;
   align-items: center;
   gap: .625rem;
-  padding: .375rem .75rem;
+  padding: .375rem 3rem .375rem .75rem;
   cursor: pointer;
   border-radius: .5rem;
   border-radius: 100vmax;
   position: relative;
-
-  @media (min-width: 768px) {
-    width: 70%;
-  }
+  width: 100%;
 }
 
 label.pref:hover {
@@ -586,38 +580,169 @@ label.pref input:checked ~ .sparkles::after {
   }
 }
 
+.pref-flags:not(.hidden) {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  margin-inline: 1rem;
+  gap: .5rem;
+}
+
 /* "Curious to try" — revealed after the preference is checked */
-label.curious {
+label.yeah,
+label.curious,
+label.no {
   display: flex;
   align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  width: 100%;
   gap: .5rem;
   margin: .375rem 0;
-  padding: .125rem .75rem;
-  font-size: .9em;
+  padding: .75rem .75rem;
   color: var(--curious);
   cursor: pointer;
-  justify-content: flex-end;
-  flex-direction: row-reverse;
-  align-self: flex-end;
-  border-radius: 100vmax;
+  border-radius: 0 var(--border-radius-800) var(--border-radius-800);
   transition: background var(--transition-timing) ease-in-out;
+  border: 1px solid var(--line);
+  font-size: .7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: normal;
+  position: relative;
+  flex-shrink: 1;
+  text-align: center;
 
-  @media (min-width: 768px) {
-    margin-left: 1.5rem;
+  @media (min-width: 576px) {
+    padding: .75rem .75rem;
+    flex-direction: row;
+    width: calc((100% / 3) - 1rem);
+    font-size: .8rem;
+    min-width: 8.5rem;
   }
 }
 
+label.yeah.not-selected::after,
+label.curious.not-selected::after,
+label.no.not-selected::after {
+  content: "+";
+  font-size: 1.5rem;
+  line-height: 1;
+  position: absolute;
+  top: -6px;
+  left: 1px;
+}
+
+label.yeah::before,
+label.curious::before,
+label.no::before {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+label.yeah::before {
+  content: '❤️‍🔥';
+}
+
+label.curious::before {
+  content: '🔥';
+}
+
+label.no::before {
+  content: '🚫';
+}
+
+label.not-selected span,
+label.not-selected::before {
+  opacity: .5;
+}
+
+label.not-selected:hover span,
+label.not-selected:hover::before {
+  opacity: 1;
+}
+
+label.yeah.is-selected,
+label.curious.is-selected,
+label.no.is-selected  {
+  position: absolute;
+  right: 0;
+  top: -5px;
+  padding: .5rem 1rem;
+  width: auto;
+  min-width: auto;
+  border: 0;
+  border-radius: var(--border-radius-800);
+}
+
+label.yeah.is-selected span,
+label.curious.is-selected span,
+label.no.is-selected span {
+  display: none;
+}
+
+label.yeah.is-selected input[type="checkbox"],
+label.curious.is-selected input[type="checkbox"],
+label.no.is-selected input[type="checkbox"] {
+  display: none;
+}
+
+.pref-flags:has(.is-selected) .not-selected {
+  display: none;
+}
+
+.pref-row:has(label.yeah.is-selected) label.pref {
+  color: red;
+}
+
+.pref-row:has(label.curious.is-selected) label.pref {
+  color: var(--curious);
+}
+
+.pref-row:has(label.yeah.is-selected) label.pref {
+  background: linear-gradient(0deg, #ff3c3c, var(--curious) 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 700;
+}
+
+.pref-row:has(label.no.is-selected) label.pref {
+  text-decoration: line-through;
+  color: var(--muted);
+  opacity: .75;
+}
+
+label.yeah:hover,
 label.curious:hover {
   background: var(--curious-bg);
 }
 
-label.curious input[type="checkbox"] {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--curious);
+label.no {
+  color: #ff5858;
 }
 
-.curious.hidden {
+label.no:hover {
+  background-color: #3a1212;
+}
+
+label.yeah input[type="checkbox"],
+label.curious input[type="checkbox"],
+label.no input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.yeah.hidden,
+.curious.hidden,
+.no.hidden {
   display: none;
 }
 
@@ -723,6 +848,11 @@ label.curious input[type="checkbox"] {
   display: flex;
   align-items: center;
   gap: .625rem;
+
+  @media (max-width: 768px) {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
 }
 
 .match-text { flex: 1; }
@@ -809,6 +939,35 @@ label.curious input[type="checkbox"] {
   padding-inline: 0;
 }
 
+.match.match--spill:has(.no),
+.match:has(.refused) {
+  filter: grayscale(1);
+}
+
+.match.match--spill:has(.no) .match-head,
+.match.match--no:has(.no) .match-text,
+.match:has(.refused) .match-text {
+  text-decoration: line-through;
+}
+
+.match.match--no {
+  background: #3a1212;
+  border-color: #a01a1b;
+  cursor: not-allowed;
+}
+
+.match.match--no:hover .match-text {
+  text-decoration: none;
+}
+
+.match.match--no .match-head::before {
+  content: '🚫';
+}
+
+.match.match--no .match-text {
+  color: #ff5859;
+}
+
 .badge {
   font-size: .7rem;
   font-weight: 700;
@@ -835,11 +994,21 @@ label.curious input[type="checkbox"] {
   color: #fff;
 }
 
+.badge.yeah,
 .badge.curious {
   color: var(--curious);
   display: inline-flex;
   gap: .25rem;
   flex-direction: row;
+}
+
+.badge.yeah {
+  background: linear-gradient(0deg, #ff3c3ca1, #fbbf2424 75%);
+}
+
+.badge.no,
+.badge.refused {
+  background: #ff5858;
 }
 
 /* Spilled secret: a player's curious pick revealed without a matching pick. */
