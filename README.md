@@ -196,6 +196,9 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.3.1
+- FIX - Android PWA is now full screen. This time I mean it.
+
 ### 1.3.0
 - NEW - "Dare gate" — KINKS and NICHE categories are now "secret" and must be revealed by the user to declutter the UI and hide potentially triggering content.
 - TWEAK - Android PWA is now full screen

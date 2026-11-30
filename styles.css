@@ -96,7 +96,10 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2.75rem 1rem;
+  /* max() keeps the usual spacing on desktop, but on PWA installs with
+     viewport-fit=cover the top padding grows past the status bar so the
+     title never hides under the clock/battery. */
+  padding: max(2.75rem, env(safe-area-inset-top) + 1rem) 1rem;
 }
 
 /* Utility classes */
