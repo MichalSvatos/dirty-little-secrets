@@ -36,7 +36,7 @@ Features:
   category heading. Tapping it unfolds the list in place, right below
   the gate — each player dares independently, and re-locking never
   clears a pick (hiding is display-only).
-- **"Spill my secrets"** - a player's flagged picks (curious to try or
+- **"Spill" (the SEALED / SPILLED toggle)** - a player's flagged picks (curious to try or
   `F*CK YEAH!`) appear in the results as **"X's secret"** rows even when
   they don't match, grouped by category after that category's matches.
 - **Three match types** - exact matches as **"Both chose"** rows;
@@ -172,7 +172,7 @@ collected as `{ id, flag }` objects, where `flag` is the choice's flag
 (`"curious"`, `"yeah"`, or `null`), plus a separate `nos` list of the
 **`Not for me`** ids. Flags and nos are display-only: they never affect
 matching. The dare gates are display-only too — they only control when a
-category's checkboxes unfold on the form. "Spill my secrets" is likewise
+category's checkboxes unfold on the form. "Spill" is likewise
 display-only: it only controls whether a player's flagged picks show up in
 the results when they don't match, and a no only surfaces in the results
 when it addresses a pick the partner actually made.
@@ -195,6 +195,17 @@ Ideas, in no particular order, no promises:
 
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
+
+### 1.3.2
+- TWEAK - changed copy of the HONOR SYSTEM box
+- TWEAK - bigger labels (48px) for touch screen devices
+- TWEAK - "Spill my secrets" box simplified and refactored to visually match the rest (`<fieldset> + <legend>`); copy adjusted
+- TWEAK - Adjusted user flow - HONOR SYSTEM hides also the name input field to avoid confusion; added "WAITING FOR THE HANDSHAKE ..." line
+- TWEAK - fixed background
+- TWEAK - copy adjustments (result screen, preferences - clarifications mostly)
+- FIX - Zero match screen now wears the same verdict box as the 1+ match screens.
+- FIX - `❤️‍🔥 F*CK YEAH!` icon on mobile is now visible
+- FIX - Tap/hover on refused spilled secret on mobile now displays which player refused (`Player X passed`)
 
 ### 1.3.1
 - FIX - Android PWA is now full screen. This time I mean it.

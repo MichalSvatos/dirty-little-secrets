@@ -87,6 +87,7 @@ body {
   min-height: 100vh;
   background: radial-gradient(1200px 600px at 50% 0%, var(--bg-top) 0%, var(--bg) 45%) no-repeat center top;
   background-color: var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
@@ -494,7 +495,7 @@ legend {
   outline-offset: 1px;
 }
 
-/* "Spill my secrets" toggle — outside the form, like the name input */
+/* "Secrets" spill toggle (SEALED / SPILLED) — outside the form, like the name input */
 .spill-row {
   margin: 2rem 0 0 0;
   padding: .75rem 1rem;
@@ -516,7 +517,7 @@ legend {
   font-size: .9rem;
   font-weight: 600;
   cursor: pointer;
-  color: var(--curious);
+  color: var(--muted);
   z-index: 1;
   transition: color 200ms ease-in-out;
   text-transform: uppercase;
@@ -556,72 +557,62 @@ legend {
   animation: spillFlameGlow 550ms infinite alternate;
 }
 
-.spill-row span[data-state="on"],
-.spill-row span[data-state="off"] {
-  display: none;
-}
-
-.spill-row:has(input[type="checkbox"]:not(:checked)) span[data-state="off"]{
-  display: inline-flex;
-}
-
-.spill-row:has(input[type="checkbox"]:checked) span[data-state="on"]{
-  display: inline-flex;
-}
-
-.spill-row:has(input[type="checkbox"]:checked) .flame-container {
-  opacity: 1;
-}
-
-.flame-container {
-  --_flame-bg-opacity: 0.5;
-  --_flame-bg-scale: 1.5;
-  --_flame-bg-rotation: 0deg;
-  --_flame-speed: 1s;
-  --_flame-bg-blur: 0px;
-  filter: blur(var(--_flame-bg-blur)) opacity(var(--_flame-bg-opacity)) !important;
-  transform: scale(var(--_flame-bg-scale)) rotate(var(--_flame-bg-rotation)) !important;
-  transform-origin: right !important;
-  transition: filter 0.2s ease, transform 0.2s ease, opacity 0.2s ease-in-out;
-  position: absolute;
-  inset: 0;
-  background: var(--fire-bg);
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  z-index: -1;
-}
-
-.flame-base {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at 50% 90%, var(--fire-base), transparent 70%);
-}
-
-.flame-flicker {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle at 50% 80%, var(--fire-core) 0%, var(--fire-deep) 30%, transparent 70%);
-  mix-blend-mode: screen;
-  filter: blur(30px);
-  animation: flame-flicker-anim var(--_flame-speed) infinite ease-in-out alternate;
-}
-
-@keyframes flame-flicker-anim {
-  0% { transform: scale(1) translate(0, 0); opacity: 0.8; }
-  50% { transform: scale(1.1) translate(2%, -3%) rotate(2deg); opacity: 0.95; }
-  100% { transform: scale(0.95) translate(-1%, 2%) rotate(-1deg); opacity: 0.75; }
-}
-
 @keyframes spillFlameGlow {
   0% {
     text-shadow: 0 0 3px var(--curious), 0 -5px 5px color-mix(in srgb, var(--curious) 31%, transparent), 0 -5px 1px var(--fire-glow);
   }
+
   100% {
     text-shadow: 0 0 3px var(--curious), 0 -5px 6px var(--curious), 0 -5px 1px var(--fire-glow);
   }
+}
+
+.spill-row span[data-state="on"],
+.spill-row span[data-state="off"] {
+  display: none;
+  text-wrap-style: pretty;
+}
+
+.spill-row:has(input[type="checkbox"]:not(:checked)) span[data-state="off"] {
+  display: inline-block;
+}
+
+.spill-row:has(input[type="checkbox"]:checked) span[data-state="on"] {
+  display: inline-block;
+}
+
+.spill-row:has(input[type="checkbox"]:checked) label span[data-state="on"]{
+  color: var(--curious);
+}
+
+@property --spill-alpha {
+  syntax: "<percentage>";
+  initial-value: 18%;
+  inherits: false;
+}
+
+@property --spill-center {
+  syntax: "<percentage>";
+  initial-value: 50%;
+  inherits: false;
+}
+
+.spill-row:has(input[type="checkbox"]:checked) {
+  background: radial-gradient(100% 50% at 0% var(--spill-center, 50%), color-mix(in srgb, var(--curious) var(--spill-alpha, 18%), transparent), transparent);
+  animation: spill-flicker 4.5s ease-in-out infinite;
+}
+
+/* Smooth flicker for the checked row: glow intensity (13%..24%) and
+   vertical center (46%..54%) drift between irregular stops, so the
+   loop breathes like a flame instead of pulsing on a metronome.
+   0%/100% match the static base (18% @ 50%) so the loop is seamless. */
+@keyframes spill-flicker {
+  0%, 100% { --spill-alpha: 18%; --spill-center: 50%; }
+  18%      { --spill-alpha: 24%; --spill-center: 46%; }
+  37%      { --spill-alpha: 14%; --spill-center: 54%; }
+  55%      { --spill-alpha: 21%; --spill-center: 47%; }
+  74%      { --spill-alpha: 13%; --spill-center: 53%; }
+  88%      { --spill-alpha: 22%; --spill-center: 48%; }
 }
 
 .spill-row .spill-desc {
@@ -637,7 +628,6 @@ legend {
 }
 
 .pref-row {
-  --_connectorColor: var(--accent-dark);
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -678,6 +668,11 @@ label.pref {
   border-radius: 100vmax;
   position: relative;
   width: 100%;
+
+  /* UX - bigger labels for touch screen devices */
+  @media (pointer:coarse) {
+      padding: .75rem 3rem .75rem .75rem;
+  }
 }
 
 label.pref:hover {
@@ -935,7 +930,7 @@ label.no input[type="checkbox"] {
 }
 
 .actions {
-  margin-top: 1.25rem;
+  margin-top: 3rem;
   display: flex;
   justify-content: center;
   gap: .75rem;
@@ -957,16 +952,23 @@ label.no input[type="checkbox"] {
   border-color: var(--accent);
   color: var(--white);
 }
-.btn.primary:hover { background: var(--accent-dark); }
+
+.btn.primary:hover {
+  background: var(--accent-dark);
+}
+
 .btn:disabled {
-  opacity: .5;
+  filter: grayscale(1);
   cursor: not-allowed;
 }
-.btn:disabled:hover { background: var(--btn-bg); }
 
-.waiting-note {
-  color: var(--muted);
-  text-align: center;
+.btn:disabled::after,
+.btn:disabled::before {
+  display: none;
+}
+
+.btn:disabled:hover {
+  background: var(--btn-bg);
 }
 
 /* Results */
@@ -1340,7 +1342,9 @@ label.no input[type="checkbox"] {
 .match--complementary:hover .match-head .badge span:not(.arrow),
 .match--complementary:active .match-head .badge span:not(.arrow),
 .match--give-take:hover .match-head .badge span:not(.arrow),
-.match--give-take:active .match-head .badge span:not(.arrow) {
+.match--give-take:active .match-head .badge span:not(.arrow),
+.match--spill:hover .match-head .badge.refused span:not(.arrow),
+.match--spill:active .match-head .badge.refused span:not(.arrow) {
   @media (max-width: 767px) {
     display: block;
     position: absolute;
@@ -1357,14 +1361,6 @@ label.no input[type="checkbox"] {
 
 /* Arrows inside badges follow the badge's own color */
 .badge .arrow { color: inherit; }
-.no-matches { color: var(--muted); font-style: italic; }
-.no-matches.spilled {
-  color: var(--curious);
-  padding: 1rem;
-  background-color: var(--curious-bg);
-  border-radius: .5rem;
-  margin-bottom: 5rem;
-}
 
 /* Footer */
 .footer {
@@ -1616,8 +1612,9 @@ label.no input[type="checkbox"] {
   .position,
   .pulse,
   .particle,
-  .flame-flicker,
+  .spill-row:has(input[type="checkbox"]:checked),
   .spill-row input[type="checkbox"]:checked + .spill-flame,
+  .waiting-line .dot,
   label.pref input:checked ~ .sparkles {
     animation: none;
   }
@@ -1660,12 +1657,60 @@ label.no input[type="checkbox"] {
   margin-top: 2rem;
 }
 
-/* Honor gate — functional blocking, not styling: the submit button is
-   unrendered until its honor checkbox is ticked (CSS can't :disable a
-   button, only take it out of the page). Only screens that contain an
-   honor checkbox are affected — waiting/results are untouched. */
+/* Honor gate — functional blocking, not styling: the name row and the
+   submit button are unrendered until the honor checkbox is ticked
+   (CSS can't :disable a control, only take it out of the page) — an
+   unchecked user can't start a name and then find no button. Only
+   screens containing an honor checkbox are affected —
+   waiting/results are untouched. */
+.screen:has(.honor:not(:checked)) .name-row,
 .screen:has(.honor:not(:checked)) .actions button {
   display: none;
+}
+
+/* "Waiting" line — the app's status strip: under the honor box (visible
+   only while unchecked, standing in the slot the name row/button
+   vacate) and on the waiting screen (always visible). Dots pulse;
+   static under reduced motion. */
+.waiting-line {
+  margin-top: 3rem;
+  font-size: .8rem;
+  color: var(--ink);
+  text-transform: uppercase;
+  font-weight: 600;
+  text-shadow: 0 0 8px var(--glow-side);
+  text-align: center;
+}
+
+/* On a screen with an honor gate, the line only shows while unchecked. */
+.screen:has(.honor) .waiting-line {
+  display: none;
+}
+
+.screen:has(.honor:not(:checked)) .waiting-line {
+  display: block;
+}
+
+/* Waiting screen: tighter gap under the heading, room above the button. */
+#screen-waiting .waiting-line {
+  margin: 2rem auto 3rem auto;
+}
+
+.waiting-line .dot {
+  animation: waiting-dots 1.4s ease-in-out infinite;
+}
+
+.waiting-line .dot:nth-child(2) {
+  animation-delay: .2s;
+}
+
+.waiting-line .dot:nth-child(3) {
+  animation-delay: .4s;
+}
+
+@keyframes waiting-dots {
+  0%, 100% { opacity: .2; }
+  30% { opacity: 1; }
 }
 
 .honor-row {

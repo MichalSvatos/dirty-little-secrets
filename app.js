@@ -1,5 +1,5 @@
 /* ============================================================
- * Preference Match — two-user matching POC
+ * Preference Match - two-user matching POC
  * Plain HTML + vanilla JS. No frameworks, no build step.
  *
  * All preference options and their complementary pairings live
@@ -7,12 +7,12 @@
  * nothing in this file needs to change.
  * ============================================================ */
 
-/* Content gate — the age-confirmation modal shown on entry.
+/* Content gate - the age-confirmation modal shown on entry.
    Set to false to skip it while developing. */
 const CONTENT_GATE = true;
 
 /* ------------------------------------------------------------
- * Matching logic — pure functions, no DOM access, so the same
+ * Matching logic - pure functions, no DOM access, so the same
  * code can be smoke-tested from Node (see matches.test.js).
  * ------------------------------------------------------------ */
 
@@ -44,7 +44,7 @@ function computeMatches(user1Ids, user2Ids, byId) {
   const user2Set = new Set(user2Ids);
   const matches = [];
   const seenPairs = new Set(); // dedupes pairs declared in both directions
-  const giveTakePairs = []; // [pref, pref2] — both users picked both sides
+  const giveTakePairs = []; // [pref, pref2] - both users picked both sides
 
   for (const id of user1Ids) {
     const pref = byId.get(id);
@@ -66,7 +66,7 @@ function computeMatches(user1Ids, user2Ids, byId) {
       if (!pref2 || !isComplementaryPair(pref, pref2)) continue;
 
       // Give & take: both users picked both sides of the pair, so the
-      // pair's two standard matches are implied — collapse the whole
+      // pair's two standard matches are implied - collapse the whole
       // pair into one row instead.
       if (user1Set.has(id2) && user2Set.has(id)) {
         giveTakePairs.push([pref, pref2]);
@@ -167,7 +167,7 @@ function renderPreferenceForm(formId) {
 
   // Complementary pairing is symmetric (mirrors isComplementaryPair) and
   // self-references don't count. Within each pair, the item that appears
-  // FIRST in the config gets "-start", the other "-end" — declaration
+  // FIRST in the config gets "-start", the other "-end" - declaration
   // direction alone can't tell the sides apart (pairs are declared in
   // both directions).
   const partnersOf = new Map(); // id -> Set of partner ids
@@ -187,7 +187,7 @@ function renderPreferenceForm(formId) {
     compClass.set(p.id, [...partners].some((q) => compClass.has(q)) ? 'end' : 'start');
   }
 
-  /** One category's fieldset — shared by the regular categories and the
+  /** One category's fieldset - shared by the regular categories and the
    *  dare gates below (identical rows, flag wiring and all). With a gate,
    *  the fieldset itself stays visible (legend + gate row) and only the
    *  rows collapse, right under the gate. */
@@ -198,7 +198,7 @@ function renderPreferenceForm(formId) {
     let rowParent = fieldset;
     if (gate) {
       // Gate row + wink live inside the fieldset, after the legend, so a
-      // dare category looks like every other one — only its content is
+      // dare category looks like every other one - only its content is
       // hidden. The locked ↔ revealed label swap is pure CSS via :has.
       const label = document.createElement('label');
       label.className = 'dare';
@@ -236,7 +236,7 @@ function renderPreferenceForm(formId) {
         '<input type="checkbox" value="' + escapeHtml(p.id) + '"> ' +
         '<span class="sparkles"></span><span class="text">' + escapeHtml(p.label) + '</span>';
 
-      // "Curious to try" / "FUCK YEAH!" — revealed only after the
+      // "Curious to try" / "FUCK YEAH!" - revealed only after the
       // preference is checked; two intensities of the same yes, so
       // mutually exclusive with each other.
       const curious = document.createElement('label');
@@ -253,7 +253,7 @@ function renderPreferenceForm(formId) {
         '<input type="checkbox"> ' +
         '<span>FUCK YEAH!</span>';
 
-      // "Not for me!" — a hard no, exclusive with the pick and with both
+      // "Not for me!" - a hard no, exclusive with the pick and with both
       // yes-flavors. Revealed with the other flags once the row is picked;
       // a CHECKED no keeps itself visible (it holds the row's state) even
       // though the pick is off.
@@ -361,7 +361,7 @@ function renderPreferenceForm(formId) {
   // Dare gates: each category renders as a normal fieldset (legend
   // always visible) with a gate row under the legend; only the rows
   // collapse behind the gate. Rendered after the regular categories, so
-  // both gates sit at the end of the form — just above "Spill my
+  // both gates sit at the end of the form - just above "Spill my
   // secrets". Display-only: hiding never clears picks, and form.reset()
   // re-locks by unchecking the toggles.
   for (const gate of state.dareGates) {
@@ -397,7 +397,7 @@ function collectSelection(formId) {
   return selections;
 }
 
-/** @returns {string[]} The "Not for me!" ids — independent of the picks. */
+/** @returns {string[]} The "Not for me!" ids - independent of the picks. */
 function collectNos(formId) {
   const form = document.getElementById(formId);
   const nos = [];
@@ -427,7 +427,7 @@ function resetForms() {
     document.getElementById(spillId).checked = false;
     // Re-arm the honor gate for the next round.
     document.getElementById(honorId).checked = false;
-    // form.reset() leaves revealed flag rows visible — hide them again.
+    // form.reset() leaves revealed flag rows visible - hide them again.
     // (A checked "Not for me!" also implies its row was revealed.)
     form.querySelectorAll('label.curious, label.yeah, label.no').forEach((el) => {
       el.classList.add('hidden');
@@ -480,7 +480,7 @@ function renderResults(matches, user1, user2) {
   // One-sided plain picks stay invisible, so a no only surfaces when it
   // actually addresses the other player's pick. A no on the opposite side
   // of a matched pair (e.g. "no to giving" while the pair matched on
-  // "getting") gets its own row here — the match stands, the boundary
+  // "getting") gets its own row here - the match stands, the boundary
   // still gets a visible response. A no on a spilled secret already shows
   // as the "passed" badge on the spill row, so spill ids are excluded.
   const spillIds = new Set(spills.map((sp) => sp.pref.id));
@@ -499,16 +499,16 @@ function renderResults(matches, user1, user2) {
 
   if (matches.length === 0 && spills.length === 0 && noRows.length === 0) {
     summary.textContent = 'Zero matches.';
+    // Same verdict box as every other results screen - the zero case
+    // just gets its own two-liner.
+    verdict.textContent = 'Surprisingly different tastes. At least you both showed up.';
+    const psLine = document.createElement('span');
+    psLine.className = 'verdict-ps';
+    psLine.textContent = 'P.S. - Next round, spill your flagged picks - a fine conversation starter.';
+    verdict.appendChild(psLine);
+    verdict.classList.remove('hidden');
     challengeBtn.disabled = true;
     state.challengePool = [];
-    const p = document.createElement('p');
-    p.className = 'no-matches text-center';
-    p.textContent = 'Surprisingly different tastes. At least you both showed up.';
-    list.appendChild(p);
-    const p2 = document.createElement('p');
-    p2.className = 'no-matches text-center spilled';
-    p2.textContent = 'P.S. - Next round, tick “Spill my secrets”: your flagged picks are a fine conversation starter.';
-    list.appendChild(p2);
     return;
   }
 
@@ -571,7 +571,7 @@ function renderResults(matches, user1, user2) {
   const counts = { standard: 0, complementary: 0, 'give-take': 0 };
   for (const m of matches) counts[m.type]++;
 
-  // "N matches — [X exact], [Y complementary], [Z Give & take]" — the
+  // "N matches - [X exact], [Y complementary], [Z Give & take]" - the
   // breakdown reuses the row badges. Omitted only when every match is
   // "exact" ("10 matches" already says that); a lone complementary or
   // Give & take match isn't self-evident, so it keeps its badge.
@@ -587,7 +587,7 @@ function renderResults(matches, user1, user2) {
     [name2, spills.filter((s) => s.player === 'player2').length],
   ].filter(([, n]) => n > 0);
 
-  // "HOT MATCH" count: matches where both players flagged F*CK YEAH! —
+  // "HOT MATCH" count: matches where both players flagged F*CK YEAH! -
   // the same rule as the match--yeah class on the rows.
   const hotCount = matches.filter(
     (m) => flagOf(m, sel1, 0) === 'yeah' && flagOf(m, sel2, 1) === 'yeah'
@@ -596,7 +596,7 @@ function renderResults(matches, user1, user2) {
   // All summary badges in order: hot match count, match-type badges,
   // then spill counts.
   // The breakdown is omitted only when every match is "exact" (an
-  // "N matches — N exact" tail would just repeat the count); a lone
+  // "N matches - N exact" tail would just repeat the count); a lone
   // complementary or Give & take match gets its badge too.
   const showBreakdown =
     badgeDefs.length > 1 ||
@@ -638,10 +638,10 @@ function renderResults(matches, user1, user2) {
   if (matches.length > 0) {
     summary.textContent =
       matches.length + (matches.length === 1 ? ' match' : ' matches') +
-      (badges.length > 0 ? ' — ' : '');
+      (badges.length > 0 ? ' - ' : '');
   } else {
-    // "Zero matches — …" when badges follow, otherwise the period.
-    summary.textContent = 'Zero matches' + (badges.length > 0 ? ' — ' : '.');
+    // "Zero matches - …" when badges follow, otherwise the period.
+    summary.textContent = 'Zero matches' + (badges.length > 0 ? ' - ' : '.');
   }
   badges.forEach((build, i) => {
     if (i > 0) summary.appendChild(document.createTextNode(', '));
@@ -649,7 +649,7 @@ function renderResults(matches, user1, user2) {
   });
 
   // Compatibility verdict: share of the union of both lists that matched.
-  // Two lines — the stat with a short punch, then a randomized P.S. so a
+  // Two lines - the stat with a short punch, then a randomized P.S. so a
   // second reveal with the same lists isn't a repeat performance.
   const union = new Set([
     ...user1.selections.map((s) => s.id),
@@ -660,7 +660,7 @@ function renderResults(matches, user1, user2) {
   // Tiers: [min pct, line-one tail, P.S. variants]. "rest" is the
   // unshared share, interpolated into the P.S. lines.
   const tiers = [
-    [100, 'every single one. Nothing left to negotiate — only to schedule.', [
+    [100, 'every single one. Nothing left to negotiate - only to schedule.', [
       'Nobody left anything hidden. Bold. Efficient. We respect it.',
       'A perfect score. The app is legally required to be proud.',
       'Statistically, you two are one person with two accounts.',
@@ -670,9 +670,9 @@ function renderResults(matches, user1, user2) {
       'Deadly enough to be a problem. Keep going.',
       `The other ${rest}%? Classified. Next round, maybe.`,
     ]],
-    [50, 'roughly half. The other half is the dare.', [
+    [50, 'at least half. The rest is the dare.', [
       `The other ${rest}% is the homework.`,
-      'Half a match is how good stories start.',
+      'Good stories start on solid ground.',
       'Enough to be dangerous. Enough to be interesting.',
     ]],
     [25, 'a fine foundation for a very long, interesting argument.', [
@@ -681,14 +681,14 @@ function renderResults(matches, user1, user2) {
       'Low overlap, high stakes. It works in your favor.',
     ]],
     [0, 'you clearly went to different lives. Good taste in games, apparently shared.', [
-      'Next round, tick “Spill my secrets”: curiosity compounds.',
+      'Next round, spill your flagged picks - curiosity compounds.',
       'The unshared part isn’t a problem. It’s a to-do list.',
       `The ${rest}% gap is not a problem. It’s a playlist.`,
     ]],
   ];
   const tier = tiers.find(([min]) => pct >= min);
   const ps = tier[2][Math.floor(Math.random() * tier[2].length)];
-  verdict.textContent = 'You share ' + pct + '% of your secrets — ' + tier[1];
+  verdict.textContent = 'You share ' + pct + '% of your secrets - ' + tier[1];
   const psLine = document.createElement('span');
   psLine.className = 'verdict-ps';
   psLine.textContent = 'P.S. - ' + ps;
@@ -721,7 +721,7 @@ function renderResults(matches, user1, user2) {
     if (r.kind === 'spill') {
       // Spilled secret: the label + a badge naming the player who shared it.
       li.classList.add('match--spill');
-      // The partner's hard no on this secret — softened to a "pass". A
+      // The partner's hard no on this secret - softened to a "pass". A
       // passed-on secret is not a challenge, so it stays out of the pool.
       const other = r.player === 'player1' ? user2 : user1;
       const otherName = r.player === 'player1' ? name2 : name1;
@@ -734,7 +734,7 @@ function renderResults(matches, user1, user2) {
       text.textContent = r.pref.label;
       const badge = document.createElement('span');
       badge.className = 'badge spilled';
-      // Static structure + escaped name — safe for innerHTML.
+      // Static structure + escaped name - safe for innerHTML.
       badge.innerHTML =
         '<span class="arrow">🔥</span> <span>' +
         escapeHtml(r.name) + '&rsquo;s secret</span>';
@@ -772,7 +772,7 @@ function renderResults(matches, user1, user2) {
       text.textContent = r.pref.label;
       const badge = document.createElement('span');
       badge.className = 'badge no';
-      // Static structure + escaped name — safe for innerHTML.
+      // Static structure + escaped name - safe for innerHTML.
       badge.innerHTML =
         '<span class="arrow">🚫</span> <span>' +
         escapeHtml(r.name) + ': Not for me</span>';
@@ -806,7 +806,7 @@ function renderResults(matches, user1, user2) {
 
     const badge = document.createElement('span');
     badge.className = 'badge ' + badgeKind.className;
-    // Static markup (arrow icon + label) — no user data, so innerHTML is safe.
+    // Static markup (arrow icon + label) - no user data, so innerHTML is safe.
     if (badgeKind.className === 'give-take') {
       badge.innerHTML =
         '<span class="arrow">&#8635; &#8634;</span> <span>' + badgeKind.label + '</span>';
@@ -848,12 +848,12 @@ function renderResults(matches, user1, user2) {
     const flag2 = flagOf(m, sel2, 1);
     if (flag1) flagged.push({ flag: flag1, name: name1, player: 'player1' });
     if (flag2) flagged.push({ flag: flag2, name: name2, player: 'player2' });
-    // Both players flagged this match "FUCK YEAH!" — added on top of the
+    // Both players flagged this match "FUCK YEAH!" - added on top of the
     // type class (match--both-chose / -complementary / -give-take), never
     // replacing it. Mirrors the badges: only yeah+yeah qualifies.
     if (flag1 === 'yeah' && flag2 === 'yeah') li.classList.add('match--yeah');
     // Hard nos never ride a match row: a no is exclusive with a pick, so
-    // it can only land on the partner's side of a pair — which doesn't
+    // it can only land on the partner's side of a pair - which doesn't
     // address this match (it'd read as the player contradicting their
     // own flagged side). Those nos get their own "Not for me" rows instead.
 
@@ -862,13 +862,13 @@ function renderResults(matches, user1, user2) {
       tagRow.className = 'match-tags';
       for (const f of flagged) {
         const tag = document.createElement('span');
-        // Name is user input — escape it before interpolating into innerHTML.
+        // Name is user input - escape it before interpolating into innerHTML.
         if (f.flag === 'curious') {
           tag.className = 'badge curious ' + f.player;
-          tag.innerHTML = '<span>🔥</span> ' + escapeHtml(f.name) + ' is curious to try';
+          tag.innerHTML = '<span class="arrow">🔥</span> ' + escapeHtml(f.name) + ' is curious to try';
         } else {
           tag.className = 'badge yeah ' + f.player;
-          tag.innerHTML = '<span>❤️‍🔥</span> ' + escapeHtml(f.name) + ': FUCK YEAH!';
+          tag.innerHTML = '<span class="arrow">❤️‍🔥</span> ' + escapeHtml(f.name) + ': FUCK YEAH!';
         }
         tagRow.appendChild(tag);
       }
@@ -920,7 +920,7 @@ function wireUp() {
       state.user2
     );
     showScreen('results');
-    // Results replace the long form below the fold — jump back to the top.
+    // Results replace the long form below the fold - jump back to the top.
     window.scrollTo(0, 0);
   });
 
@@ -945,7 +945,7 @@ function wireUp() {
 }
 
 function init() {
-  // Footer year — set on boot so it never goes stale.
+  // Footer year - set on boot so it never goes stale.
   document.getElementById('year').textContent = new Date().getFullYear();
 
   // Content gate: confirm everyone at the device is of age before the

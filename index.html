@@ -90,22 +90,19 @@
       <!-- Also outside the form, like the name input: it's a per-player
            flag, not a preference, so the form's submit/reset must not
            treat it as one. -->
-      <div class="spill-row">
-        <div class="flame-container">
-          <div class="flame-base"></div>
-          <div class="flame-flicker"></div>
-        </div>
+      <fieldset class="spill-row">
+        <legend>Secrets</legend>
         <label>
           <input id="user1-spill" type="checkbox">
           <span class="spill-flame">🔥</span>
-          <span data-state="off">Keeping my secrets</span>
-          <span data-state="on">Spill my secrets</span>
+          <span data-state="off">Sealed</span>
+          <span data-state="on">Spilled</span>
         </label>
         <span class="spill-desc">
-          <span data-state="off">Your "curious to try" and "FUCK YEAH!" picks only get revealed if your partner picked them too.</span>
-          <span data-state="on">Every "curious to try" and "FUCK YEAH!" pick you ticked gets revealed - even the ones your partner didn't pick!</span>
+          <span data-state="off">Your <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> picks only get revealed if your partner picked them too.</span>
+          <span data-state="on">Every <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> pick you ticked gets revealed - even the ones your partner didn't pick!</span>
         </span>
-      </div>
+      </fieldset>
 
       <!-- Honor gate: blocks submit until ticked (CSS-only, see .honor
            in styles.css). Outside the form like spill/name — the form's
@@ -117,8 +114,10 @@
           <span class="honor-pact">🤝</span>
           This list is the real me
         </label>
-        <div class="honor-desc">I'd say everything on this list out loud. Big lists reveal big things.</div>
+        <div class="honor-desc">The box is the handshake. Check it to continue.</div>
       </fieldset>
+
+      <div class="waiting-line">Waiting for the handshake<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></div>
 
       <!-- Kept OUTSIDE the form on purpose: pressing Enter in a text input
            only submits its own form, so the name can't trigger an early submit. -->
@@ -135,7 +134,7 @@
     <!-- Step 2: Waiting for User 2 -->
     <section id="screen-waiting" class="screen hidden">
       <h2>Preferences saved</h2>
-      <p class="waiting-note">Waiting for <strong>Player Two</strong> to join…</p>
+      <p class="waiting-line">Waiting for <strong>Player Two</strong> to join<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></p>
       <div class="actions">
         <button id="btn-continue" class="btn primary add-rotating-gradients">Continue (Player Two)</button>
       </div>
@@ -146,22 +145,19 @@
       <h2>Player Two&nbsp; - pick your poisons</h2>
       <form id="user2-form"></form>
       <!-- Same as above: spill toggle + name live outside the form. -->
-      <div class="spill-row">
-        <div class="flame-container">
-          <div class="flame-base"></div>
-          <div class="flame-flicker"></div>
-        </div>
+      <fieldset class="spill-row">
+        <legend>Secrets</legend>
         <label>
           <input id="user2-spill" type="checkbox">
           <span class="spill-flame">🔥</span>
-          <span data-state="off">Keeping my secrets</span>
-          <span data-state="on">Spill my secrets</span>
+          <span data-state="off">Sealed</span>
+          <span data-state="on">Spilled</span>
         </label>
         <span class="spill-desc">
-          <span data-state="off">Your "curious to try" and "FUCK YEAH!" picks only get revealed if your partner picked them too.</span>
-          <span data-state="on">Every "curious to try" and "FUCK YEAH!" pick you ticked gets revealed - even the ones your partner didn't pick!</span>
+          <span data-state="off">Your <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> picks only get revealed if your partner picked them too.</span>
+          <span data-state="on">Every <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> pick you ticked gets revealed - even the ones your partner didn't pick!</span>
         </span>
-      </div>
+      </fieldset>
       <!-- Honor gate: same as Player One's. -->
       <fieldset class="honor-row">
         <legend>Honor system *</legend>
@@ -170,8 +166,9 @@
           <span class="honor-pact">🤝</span>
           This list is the real me
         </label>
-        <div class="honor-desc">I'd say everything on this list out loud. Big lists reveal big things.</div>
+        <div class="honor-desc">The box is the handshake. Check it to continue.</div>
       </fieldset>
+      <div class="waiting-line">Waiting for the handshake<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></div>
       <!-- Same as above: name input lives outside the form so Enter can't
            submit it prematurely. -->
       <div class="name-row">

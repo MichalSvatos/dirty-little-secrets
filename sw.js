@@ -15,7 +15,7 @@
  * on activate).
  * ============================================================ */
 
-const CACHE_VERSION = 'dls-v1.3.0';
+const CACHE_VERSION = 'dls-v1.3.2';
 
 const PRECACHE = [
   './',
