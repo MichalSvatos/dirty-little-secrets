@@ -196,6 +196,10 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.3.3
+- FIX - Tap/hover on refused match on mobile now displays which player refused (`Player X: Not for me`)
+- TWEAK - Content gate card visual
+
 ### 1.3.2
 - TWEAK - changed copy of the HONOR SYSTEM box
 - TWEAK - bigger labels (48px) for touch screen devices
