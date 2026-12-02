@@ -196,6 +196,11 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.3.5
+- NEW - current version in the footer
+- TWEAK - pair marker restyled again ...
+- FIX - `KINKS` and `NICHE` categories label's glow no longer clipped
+
 ### 1.3.4
 - TWEAK - nicer animation for `❤️‍🔥 F*CK YEAH!` match row
 - TWEAK - `.add-rotating-gradient` class adjusted

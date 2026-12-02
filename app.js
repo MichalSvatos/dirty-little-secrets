@@ -942,11 +942,42 @@ function wireUp() {
     card.querySelector('.challenge-text').textContent = text + ' - no excuses.';
     card.classList.remove('hidden');
   });
+
+  // Easter egg
+  const heart = document.querySelector('.sld');
+  let heartTaps = 0;
+  heart.addEventListener('click', () => {
+    if (++heartTaps % 7 !== 0) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('span');
+      s.className = 'sld-sparkle';
+      s.textContent = '✨';
+      const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.5;
+      const dist = 22 + Math.random() * 47;
+      s.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      s.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+      s.style.animationDelay = Math.random() * 150 + 'ms';
+      s.addEventListener('animationend', () => s.remove());
+      heart.appendChild(s);
+    }
+  });
 }
 
 function init() {
   // Footer year - set on boot so it never goes stale.
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Footer version - read from sw.js so the number lives in one
+  // place; the static "Changelog" link stays when it can't be read
+  // (e.g. file:// dev).
+  fetch('sw.js')
+    .then((r) => (r.ok ? r.text() : Promise.reject()))
+    .then((t) => {
+      const m = t.match(/CACHE_VERSION\s*=\s*'([^']+)'/);
+      if (m) document.querySelector('#version a').textContent = m[1];
+    })
+    .catch(() => {});
 
   // Content gate: confirm everyone at the device is of age before the
   // app unlocks. "Not of age" exits to the footer's site link.

@@ -428,6 +428,7 @@ legend {
 
 .dare-group:has(.dare-toggle:checked) legend {
   text-indent: 0;
+  overflow: visible;
 }
 
 .dare-group:has(.dare-toggle:checked) legend::before {
@@ -668,18 +669,20 @@ legend {
 .pref-row--complementary-end label.pref::after {
   content: '';
   position: absolute;
-  inset: 0 0 0 -2px;
-  border-radius: 1.25rem;
-  border-left: 2px solid var(--btn-bg);
+  border-radius: 0 100vmax 100vmax 0;
   z-index: -1;
+  left: -1rem;
+  background-color: transparent;
+  width: .25rem;
+  height: .5rem;
+  transition: background-color var(--transition-timing) ease-in-out;
 }
 
-.pref-row--complementary-start label.pref::after {
-  border-bottom-left-radius: 0;
-}
-
-.pref-row--complementary-end label.pref::after {
-  border-top-left-radius: 0;
+.pref-row--complementary-start:hover label::after,
+.pref-row--complementary-start:hover + .pref-row--complementary-end label::after,
+.pref-row--complementary-start:has(+ .pref-row--complementary-end:hover) label::after,
+.pref-row--complementary-end:hover label::after {
+    background-color: var(--accent-dark);
 }
 
 label.pref {
@@ -1414,19 +1417,52 @@ label.no input[type="checkbox"] {
   transition: color var(--transition-timing) ease-in-out,
     border-color var(--transition-timing) ease-in-out;
 }
+
 .footer a:hover {
   color: var(--accent);
   border-color: var(--accent);
 }
 
-.footer > div:nth-child(2) span {
+/* Easter egg */
+.sld {
+  position: relative;
+  display: inline-block;
+  user-select: none;
+  cursor: copy;
   filter: hue-rotate(90deg);
   transition: filter var(--transition-timing) ease-in-out;
+}
+
+.sld:hover {
+  filter: hue-rotate(0deg);
+}
+
+.sld:has(.sld-sparkle) {
   cursor: default;
 }
 
-.footer > div:nth-child(2) span:hover {
-  filter: hue-rotate(0deg);
+.sld .sld-sparkle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  opacity: 0;
+  animation: sld-sparkle 1.2s ease-out forwards;
+}
+
+@keyframes sld-sparkle {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(.4) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
+      scale(1.7) rotate(180deg);
+  }
 }
 
 .why-label {
