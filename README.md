@@ -59,6 +59,9 @@ Features:
 - **Installable PWA** - add it to your home screen (browser install prompt
   or "Add to Home Screen"); works offline once it's loaded.
 
+## What it looks like
+![Dirty Little Secrets — App showcase](docs/gh-showcase.png)
+
 ## Why I made this?
 
 > Talking about what you actually want in bed is hard. Even in a long
