@@ -154,14 +154,21 @@ body {
 }
 
 .add-rotating-gradients::before {
-		filter: blur(10px);
-		inset: -2px;
-    animation: gradientRotation 5s linear infinite;
+  filter: blur(10px);
+  inset: -5px;
+  animation: gradientRotation 5s linear infinite;
 }
 
 .add-rotating-gradients::after {
-  filter: blur(3px);
+  filter: blur(2px);
   animation: gradientRotation 3s linear infinite;
+  border-radius: .5rem;
+  inset: -3px;
+  transition: filter 200ms ease-in-out;
+}
+
+.add-rotating-gradients:hover::after {
+  filter: blur(0px);
 }
 
 @keyframes gradientRotation {
@@ -283,6 +290,24 @@ h1 {
   font-size: .8rem;
   color: var(--muted);
   text-align: center;
+}
+
+/* Where am I in the flow: dim the steps, light the one that belongs to
+   the visible screen (Player Two ticks too, so step 1 lights again).
+   No-:has browsers keep the strip fully lit. */
+@supports selector(:has(*)) {
+  .how-to .step {
+    opacity: .45;
+  }
+
+  main:has(#screen-user1:not(.hidden)) .how-to .step-1,
+  main:has(#screen-user2:not(.hidden)) .how-to .step-1,
+  main:has(#screen-waiting:not(.hidden)) .how-to .step-2,
+  main:has(#screen-results:not(.hidden)) .how-to .step-3 {
+    opacity: 1;
+    color: var(--ink);
+    text-shadow: 0 0 8px var(--glow-side);
+  }
 }
 
 h2 {
@@ -643,18 +668,17 @@ legend {
 .pref-row--complementary-end label.pref::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: 100vmax;
+  inset: 0 0 0 -2px;
+  border-radius: 1.25rem;
+  border-left: 2px solid var(--btn-bg);
   z-index: -1;
 }
 
 .pref-row--complementary-start label.pref::after {
-  background: radial-gradient(30% 300% at 0% -200%, var(--_connectorColor) 0%, transparent);
   border-bottom-left-radius: 0;
 }
 
 .pref-row--complementary-end label.pref::after {
-  background: radial-gradient(50% 300% at 0% 300%, var(--_connectorColor) 0%, transparent);
   border-top-left-radius: 0;
 }
 
@@ -945,7 +969,9 @@ label.no input[type="checkbox"] {
   background: var(--btn-bg);
   color: var(--ink);
   cursor: pointer;
+  min-width: 6.5rem;
 }
+
 .btn:hover { background: var(--line); }
 .btn.primary {
   background: var(--accent);
@@ -1159,18 +1185,26 @@ label.no input[type="checkbox"] {
 
 .match.match--yeah {
   border-color: #782906;
-  background-color: rgba(82, 0, 0, 75%);
-  box-shadow: inset 0 0 10px -2px var(--curious);
+  background-color: rgba(82, 0, 0, 95%);
+  box-shadow: inset 0 0 16px -4px var(--curious);
+  outline: 1px solid var(--fire-core);
 }
 
-.match.match--yeah::before {
-    content: '';
-    position: absolute;
-    inset: .5rem;
-    z-index: -1;
-    filter: blur(12px);
-    background: linear-gradient(0deg, var(--fire-base), var(--fire-mid), var(--fire-core), var(--curious), var(--fire-ember), var(--curious), var(--fire-core), var(--fire-mid), var(--fire-base)) 0 0 / 100% 5em;
-    animation: bdr-fire-border-rise 2.5s linear infinite, pulsate-fwd 2.5s ease-in-out infinite both;;
+.match.match--yeah::before,
+.match.match--yeah::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  background: linear-gradient(0deg, var(--fire-base), var(--fire-mid), var(--fire-core), var(--curious), var(--fire-ember), var(--curious), var(--fire-core), var(--fire-mid), var(--fire-base)) 0 0 / 100% 5em;
+  animation: bdr-fire-border-rise 2.5s linear infinite;
+  border-radius: 1.6rem;
+}
+
+.match.match--yeah::after {
+    inset: -5px;
+    z-index: -2;
+    filter: blur(6px);
 }
 
 @keyframes bdr-fire-border-rise {

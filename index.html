@@ -76,9 +76,9 @@
 
     <!-- "How it works" strip — persists under the tagline on every screen. -->
     <p class="how-to">
-      <span>1 · Tick what you're into</span>
-      <span>2 · Hand the device over</span>
-      <span>3 · See where you match</span>
+      <span class="step step-1">1 · Tick what you're into</span>
+      <span class="step step-2">2 · Hand the device over</span>
+      <span class="step step-3">3 · See where you match</span>
     </p>
 
     <div id="load-error" class="error hidden"></div>
@@ -127,13 +127,13 @@
                placeholder="Player One" autocomplete="off">
       </div>
       <div class="actions">
-        <button type="submit" form="user1-form" class="btn primary add-rotating-gradients">Hand it over</button>
+        <button type="submit" form="user1-form" class="btn primary add-rotating-gradients">I'm in</button>
       </div>
     </section>
 
     <!-- Step 2: Waiting for User 2 -->
     <section id="screen-waiting" class="screen hidden">
-      <h2>Preferences saved</h2>
+      <h2>Hand it over</h2>
       <p class="waiting-line">Waiting for <strong>Player Two</strong> to join<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></p>
       <div class="actions">
         <button id="btn-continue" class="btn primary add-rotating-gradients">Continue (Player Two)</button>
@@ -177,7 +177,7 @@
                placeholder="Player Two" autocomplete="off">
       </div>
       <div class="actions">
-        <button type="submit" form="user2-form" class="btn primary add-rotating-gradients">Reveal</button>
+        <button type="submit" form="user2-form" class="btn primary add-rotating-gradients">See what we've got</button>
       </div>
     </section>
 

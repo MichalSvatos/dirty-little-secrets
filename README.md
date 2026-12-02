@@ -14,10 +14,10 @@
 **A two-player game of sexual compatibility for one shared device:**
 
 1. **Player One** checks preferences — and optionally takes the **dare**
-   to unlock the deeper categories — then clicks **Hand it over** → the
-   app enters a waiting state.
+   to unlock the deeper categories — then clicks **I'm in** → the app
+   enters the **Hand it over** waiting state.
 2. **Player Two** clicks **Continue**, checks preferences, and clicks
-   **Reveal**.
+   **See what we've got**.
 3. The app shows every **match** — exact, complementary, or Give & take —
    with each player's intensity (*curious to try* or `F*CK YEAH!`), and
    any hard **`Not for me`** answers to things the partner picked.
@@ -195,6 +195,12 @@ Ideas, in no particular order, no promises:
 
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
+
+### 1.3.4
+- TWEAK - nicer animation for `❤️‍🔥 F*CK YEAH!` match row
+- TWEAK - `.add-rotating-gradient` class adjusted
+- TWEAK - pair marker restyled to just a 2px border
+- TWEAK - changed copy of the user flow buttons `[Hand it over] -> [Continue (Player Two)] -> [Reveal]` to `[I'm in] -> [Continue (Player Two)] -> [See what we've got]`
 
 ### 1.3.3
 - FIX - Tap/hover on refused match on mobile now displays which player refused (`Player X: Not for me`)
