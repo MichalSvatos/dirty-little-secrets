@@ -665,8 +665,8 @@ legend {
   margin-top: .125rem;
 }
 
-.pref-row--complementary-start label.pref::after,
-.pref-row--complementary-end label.pref::after {
+.pref-row--complementary-start > label.pref::after,
+.pref-row--complementary-end > label.pref::after {
   content: '';
   position: absolute;
   border-radius: 0 100vmax 100vmax 0;
@@ -678,10 +678,10 @@ legend {
   transition: background-color var(--transition-timing) ease-in-out;
 }
 
-.pref-row--complementary-start:hover label::after,
-.pref-row--complementary-start:hover + .pref-row--complementary-end label::after,
-.pref-row--complementary-start:has(+ .pref-row--complementary-end:hover) label::after,
-.pref-row--complementary-end:hover label::after {
+.pref-row--complementary-start:hover > label::after,
+.pref-row--complementary-start:hover + .pref-row--complementary-end > label::after,
+.pref-row--complementary-start:has(+ .pref-row--complementary-end:hover) > label::after,
+.pref-row--complementary-end:hover > label::after {
     background-color: var(--accent-dark);
 }
 
