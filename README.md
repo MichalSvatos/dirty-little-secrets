@@ -18,16 +18,16 @@
    enters the **Hand it over** waiting state.
 2. **Player Two** clicks **Continue**, checks preferences, and clicks
    **See what we've got**.
-3. The app shows every **match** — exact, complementary, or Give & take —
-   with each player's intensity (*curious to try* or `F*CK YEAH!`), and
-   any hard **`Not for me`** answers to things the partner picked.
+3. The app shows every **match** — exact, complementary, or `Give & take` —
+   with each player's intensity (`Curious to try` or `F*CK YEAH!`), and
+   any hard `Not for me` answers to things the partner picked.
 
 Features:
 
 - **Choice flags** - each checked preference reveals up to three optional
-  flags as extra parameters of the choice: *curious to try* (a milder
+  flags as extra parameters of the choice: `Curious to try` (a milder
   yes), `F*CK YEAH!` (the enthusiastic one - mutually exclusive with
-  curious), and **`Not for me`** (a hard no; checking it unchecks the
+  curious), and `Not for me` (a hard no; checking it unchecks the
   preference, so it works on rows you didn't pick either).
 - **Names** - each player can optionally enter a name, which is shown in
   the results in place of "Player 1" / "Player 2".
@@ -36,14 +36,14 @@ Features:
   category heading. Tapping it unfolds the list in place, right below
   the gate — each player dares independently, and re-locking never
   clears a pick (hiding is display-only).
-- **"Spill" (the SEALED / SPILLED toggle)** - a player's flagged picks (curious to try or
-  `F*CK YEAH!`) appear in the results as **"X's secret"** rows even when
+- **"Spill" (the SEALED / SPILLED toggle)** - a player's flagged picks (`Curious to try` or
+  `F*CK YEAH!`) appear in the results as `X's secret` rows even when
   they don't match, grouped by category after that category's matches.
 - **Three match types** - exact matches as **"Both chose"** rows;
   complementary opposites (e.g. giving ↔ receiving a massage) as
   **"Complementary"** rows; and when *both* players check *both* sides of an
-  opposite pair, the pair collapses into a single **"Give & take"** row
-  instead of a redundant "Complementary" row on top of two "Both chose" rows.
+  opposite pair, the pair collapses into a single `Give & take` row
+  instead of a redundant `Complementary` row on top of two `Both chose` rows.
 - **Flags in the results** - a flagged pick gets a badge on its match row
   (`{name} is curious to try`, `❤️‍🔥 {name}: F*CK YEAH!`), and a match
   where **both** players chose `F*CK YEAH!` gets a special visual
@@ -167,10 +167,10 @@ For every pair (a ∈ user 1's picks, b ∈ user 2's picks):
    **complementary** match (each unordered pair is counted at most once)
 3. Both users picked **both ends** of an opposite pair → **give-take**
    match: the pair's two standard matches and its complementary match
-   collapse into a single "Give & take" row
+   collapse into a single `Give & take` row
 
 All three match types are computed, covered by `matches.test.js`, and shown
-in the results ("Both chose", "Complementary", "Give & take"). Selections are
+in the results (`Both chose`, `Complementary`, `Give & take`). Selections are
 collected as `{ id, flag }` objects, where `flag` is the choice's flag
 (`"curious"`, `"yeah"`, or `null`), plus a separate `nos` list of the
 **`Not for me`** ids. Flags and nos are display-only: they never affect
