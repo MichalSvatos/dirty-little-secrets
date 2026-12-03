@@ -97,15 +97,56 @@ function computeMatches(user1Ids, user2Ids, byId) {
 }
 
 /* ------------------------------------------------------------
+ * i18n
+ * ------------------------------------------------------------ */
+
+// All user-facing strings live in strings.json, keyed per locale.
+// Only "en" ships for now; the { locale: {...} } shape and the en
+// fallback below are what a later language plugs into.
+let STRINGS = { en: {} };
+const LOCALE = 'en';
+
+/** Fills {placeholders}; unknown placeholders are left as-is. */
+function interpolate(s, params) {
+  if (!params) return s;
+  return String(s).replace(/\{(\w+)\}/g, (m, k) =>
+    k in params ? String(params[k]) : m);
+}
+
+function lookup(key) {
+  return (STRINGS[LOCALE] || {})[key] || STRINGS.en[key] || key;
+}
+
+/** String key -> text with {placeholders} filled in. A missing key
+ *  degrades to the key itself, so a typo is visible. */
+function t(key, params) {
+  return interpolate(lookup(key), params);
+}
+
+/** Array key (the verdict P.S. variants) -> one random variant,
+ *  then {placeholders} filled in. */
+function pickT(key, params) {
+  const v = lookup(key);
+  const s = Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v;
+  return interpolate(s, params);
+}
+
+/* ------------------------------------------------------------
  * Config loading
  * ------------------------------------------------------------ */
 
 async function loadConfig() {
-  const res = await fetch('preferences.json');
-  if (!res.ok) {
-    throw new Error('HTTP ' + res.status + ' loading preferences.json');
+  const [prefRes, strRes] = await Promise.all([
+    fetch('preferences.json'),
+    fetch('strings.json'),
+  ]);
+  if (!prefRes.ok) {
+    throw new Error('HTTP ' + prefRes.status + ' loading preferences.json');
   }
-  const config = await res.json();
+  if (!strRes.ok) {
+    throw new Error('HTTP ' + strRes.status + ' loading strings.json');
+  }
+  const config = await prefRes.json();
   if (!config || !Array.isArray(config.preferences)) {
     throw new Error('preferences.json must be an object with a "preferences" array');
   }
@@ -128,7 +169,12 @@ async function loadConfig() {
       }
     }
   }
-  return { config, byId };
+
+  const strings = await strRes.json();
+  if (!strings || typeof strings !== 'object' || !strings.en) {
+    throw new Error('strings.json must be an object with an "en" block');
+  }
+  return { config, byId, strings };
 }
 
 /* ------------------------------------------------------------
@@ -211,7 +257,7 @@ function renderPreferenceForm(formId) {
       // The wink: a one-liner shown while the gate is open (CSS-only).
       const wink = document.createElement('span');
       wink.className = 'dare-wink badge curious';
-      wink.textContent = "+1 bravery";
+      wink.textContent = t('form.dare.bravery');
       fieldset.appendChild(wink);
 
       const reveal = document.createElement('div');
@@ -244,14 +290,14 @@ function renderPreferenceForm(formId) {
       curious.dataset.curiousFor = p.id;
       curious.innerHTML =
         '<input type="checkbox"> ' +
-        '<span>Curious to try</span>';
+        '<span>' + t('form.flag.curious') + '</span>';
 
       const yeah = document.createElement('label');
       yeah.className = 'yeah hidden not-selected';
       yeah.dataset.yeahFor = p.id;
       yeah.innerHTML =
         '<input type="checkbox"> ' +
-        '<span>FUCK YEAH!</span>';
+        '<span>' + t('form.flag.yeah') + '</span>';
 
       // "Not for me!" - a hard no, exclusive with the pick and with both
       // yes-flavors. Revealed with the other flags once the row is picked;
@@ -262,7 +308,7 @@ function renderPreferenceForm(formId) {
       no.dataset.noFor = p.id;
       no.innerHTML =
         '<input type="checkbox"> ' +
-        '<span>Not for me</span>';
+        '<span>' + t('form.flag.no') + '</span>';
 
       // The three flag chips, grouped so CSS can lay them out as one unit.
       const flags = document.createElement('div');
@@ -441,6 +487,25 @@ function resetForms() {
   }
 }
 
+/** Easter-egg P.S. overrides. Return a P.S. body (without the "P.S. - "
+ *  prefix) when one of the hidden triggers fires, else null so the caller
+ *  falls through to the random tier pool. Priority: same name, then "fuck"
+ *  in either name, then the small-hours window (00:00-04:59 local). */
+function specialPs(name1, name2, rest) {
+  const a = name1.trim().toLowerCase();
+  const b = name2.trim().toLowerCase();
+  if (a && a === b) {
+    return t('verdict.ps.sameName', { name: name1.trim() });
+  }
+  if (a.includes('fuck') || b.includes('fuck')) {
+    return t('verdict.ps.fuckName');
+  }
+  if (new Date().getHours() < 5) {
+    return t('verdict.ps.midnight', { rest });
+  }
+  return null;
+}
+
 function renderResults(matches, user1, user2) {
   const list = document.getElementById('match-list');
   const summary = document.getElementById('match-summary');
@@ -454,8 +519,8 @@ function renderResults(matches, user1, user2) {
 
   const sel1 = new Map(user1.selections.map((s) => [s.id, s]));
   const sel2 = new Map(user2.selections.map((s) => [s.id, s]));
-  const name1 = user1.name || 'Player 1';
-  const name2 = user2.name || 'Player 2';
+  const name1 = user1.name || t('player.one');
+  const name2 = user2.name || t('player.two');
 
   // Spilled secrets: for each player who opted in, every flagged
   // ("curious to try" / "FUCK YEAH!") pick that did NOT produce a match
@@ -497,14 +562,46 @@ function renderResults(matches, user1, user2) {
     }
   }
 
-  if (matches.length === 0 && spills.length === 0 && noRows.length === 0) {
-    summary.textContent = 'Zero matches.';
-    // Same verdict box as every other results screen - the zero case
-    // just gets its own two-liner.
-    verdict.textContent = 'Surprisingly different tastes. At least you both showed up.';
+  // The form as a fishing net: every single option checked. The round is
+  // void - no percentage, no list, no dare. Detection is strict "all of
+  // them" (see below), which a human can only reach with both dare gates
+  // open, since gated rows can't be ticked while locked.
+  const total = state.byId.size;
+  const cheat1 = user1.selections.length === total;
+  const cheat2 = user2.selections.length === total;
+  if (cheat1 || cheat2) {
+    summary.textContent = t('summary.voided');
+    // The screen is shared, so the attribution is public on purpose.
+    verdict.textContent = cheat1 && cheat2
+      ? t('verdict.cheat.both', { n: total })
+      : t('verdict.cheat.one', { name: cheat1 ? name1 : name2, n: total });
     const psLine = document.createElement('span');
     psLine.className = 'verdict-ps';
-    psLine.textContent = 'P.S. - Next round, spill your flagged picks - a fine conversation starter.';
+    psLine.textContent = t('verdict.psPrefix') + t('verdict.cheat.one.ps');
+    verdict.appendChild(psLine);
+    verdict.classList.remove('hidden');
+
+    const line = document.createElement('p');
+    line.className = 'withheld';
+    line.textContent = t('list.withheld');
+    list.appendChild(line);
+
+    challengeBtn.disabled = true;
+    state.challengePool = [];
+    return;
+  }
+
+  if (matches.length === 0 && spills.length === 0 && noRows.length === 0) {
+    summary.textContent = t('summary.zero') + '.';
+    // Same verdict box as every other results screen - the zero case
+    // just gets its own two-liner.
+    verdict.textContent = t('verdict.zero.main');
+    const psLine = document.createElement('span');
+    psLine.className = 'verdict-ps';
+    // The easter-egg P.S. rides this slot too (rest = 100: nothing shared).
+    psLine.textContent =
+      t('verdict.psPrefix') +
+      (specialPs(name1, name2, 100) || t('verdict.zero.ps'));
     verdict.appendChild(psLine);
     verdict.classList.remove('hidden');
     challengeBtn.disabled = true;
@@ -576,9 +673,9 @@ function renderResults(matches, user1, user2) {
   // "exact" ("10 matches" already says that); a lone complementary or
   // Give & take match isn't self-evident, so it keeps its badge.
   const badgeDefs = [
-    [counts.standard, 'both-chose', ' exact'],
-    [counts.complementary, 'complementary', ' complementary'],
-    [counts['give-take'], 'give-take', ' Give & take'],
+    [counts.standard, 'both-chose', 'summary.exact'],
+    [counts.complementary, 'complementary', 'summary.complementary'],
+    [counts['give-take'], 'give-take', 'summary.giveTake'],
   ].filter(([n]) => n > 0);
 
   // Spill counts: "{name} spilled N secrets" for each player who spilled.
@@ -607,17 +704,19 @@ function renderResults(matches, user1, user2) {
     badges.push(() => {
       const badge = document.createElement('span');
       badge.className = 'badge yeah';
-      badge.textContent =
-        '❤️‍🔥 ' + hotCount + (hotCount === 1 ? ' HOT MATCH' : ' HOT MATCHES');
+      badge.textContent = t(
+        hotCount === 1 ? 'summary.hot.one' : 'summary.hot.other',
+        { n: hotCount }
+      );
       return badge;
     });
   }
   if (showBreakdown) {
-    for (const [n, cls, suffix] of badgeDefs) {
+    for (const [n, cls, key] of badgeDefs) {
       badges.push(() => {
         const badge = document.createElement('span');
         badge.className = 'badge ' + cls;
-        badge.textContent = n + suffix;
+        badge.textContent = t(key, { n });
         return badge;
       });
     }
@@ -629,19 +728,23 @@ function renderResults(matches, user1, user2) {
       // labels of plain badges, so without this it'd be an empty pill.
       badge.className = 'badge spilled curious';
       badge.innerHTML =
-        '<span>🔥</span> ' + escapeHtml(name) +
-        ' spilled ' + n + (n === 1 ? ' secret' : ' secrets');
+        '<span>🔥</span> ' +
+        t(n === 1 ? 'summary.spill.one' : 'summary.spill.other', {
+          name: escapeHtml(name),
+          n,
+        });
       return badge;
     });
   }
 
   if (matches.length > 0) {
     summary.textContent =
-      matches.length + (matches.length === 1 ? ' match' : ' matches') +
+      t(matches.length === 1 ? 'summary.count.one' : 'summary.count.other',
+        { n: matches.length }) +
       (badges.length > 0 ? ' - ' : '');
   } else {
     // "Zero matches - …" when badges follow, otherwise the period.
-    summary.textContent = 'Zero matches' + (badges.length > 0 ? ' - ' : '.');
+    summary.textContent = t('summary.zero') + (badges.length > 0 ? ' - ' : '.');
   }
   badges.forEach((build, i) => {
     if (i > 0) summary.appendChild(document.createTextNode(', '));
@@ -657,41 +760,22 @@ function renderResults(matches, user1, user2) {
   ]);
   const pct = Math.round((matchedIds.size / union.size) * 100);
   const rest = 100 - pct;
-  // Tiers: [min pct, line-one tail, P.S. variants]. "rest" is the
+  // Tiers: [min pct, line-one tail key, P.S. variants key]. "rest" is the
   // unshared share, interpolated into the P.S. lines.
   const tiers = [
-    [100, 'every single one. Nothing left to negotiate - only to schedule.', [
-      'Nobody left anything hidden. Bold. Efficient. We respect it.',
-      'A perfect score. The app is legally required to be proud.',
-      'Statistically, you two are one person with two accounts.',
-    ]],
-    [75, 'that’s the percentage where eye contact in public stops being a coincidence.', [
-      `The other ${rest}% is where the plot twist lives.`,
-      'Deadly enough to be a problem. Keep going.',
-      `The other ${rest}%? Classified. Next round, maybe.`,
-    ]],
-    [50, 'at least half. The rest is the dare.', [
-      `The other ${rest}% is the homework.`,
-      'Good stories start on solid ground.',
-      'Enough to be dangerous. Enough to be interesting.',
-    ]],
-    [25, 'a fine foundation for a very long, interesting argument.', [
-      'Different, apparently. That’s a feature, not a bug.',
-      `The ${rest}% gap is where the banter lives.`,
-      'Low overlap, high stakes. It works in your favor.',
-    ]],
-    [0, 'you clearly went to different lives. Good taste in games, apparently shared.', [
-      'Next round, spill your flagged picks - curiosity compounds.',
-      'The unshared part isn’t a problem. It’s a to-do list.',
-      `The ${rest}% gap is not a problem. It’s a playlist.`,
-    ]],
+    [100, 'verdict.tier100', 'verdict.ps.tier100'],
+    [75, 'verdict.tier75', 'verdict.ps.tier75'],
+    [50, 'verdict.tier50', 'verdict.ps.tier50'],
+    [25, 'verdict.tier25', 'verdict.ps.tier25'],
+    [0, 'verdict.tier0', 'verdict.ps.tier0'],
   ];
   const tier = tiers.find(([min]) => pct >= min);
-  const ps = tier[2][Math.floor(Math.random() * tier[2].length)];
-  verdict.textContent = 'You share ' + pct + '% of your secrets - ' + tier[1];
+  // An easter-egg P.S. (if one fired) beats the random pick.
+  const ps = specialPs(name1, name2, rest) || pickT(tier[2], { rest });
+  verdict.textContent = t('verdict.share', { pct, tail: t(tier[1]) });
   const psLine = document.createElement('span');
   psLine.className = 'verdict-ps';
-  psLine.textContent = 'P.S. - ' + ps;
+  psLine.textContent = t('verdict.psPrefix') + ps;
   verdict.appendChild(psLine);
   verdict.classList.remove('hidden');
 
@@ -726,7 +810,11 @@ function renderResults(matches, user1, user2) {
       const other = r.player === 'player1' ? user2 : user1;
       const otherName = r.player === 'player1' ? name2 : name1;
       const passed = (other.nos || []).includes(r.pref.id);
-      if (!passed) challengePool.push(r.name + ' tries ' + r.pref.label);
+      if (!passed) {
+        challengePool.push(
+          t('challenge.spill', { name: r.name, label: r.pref.label })
+        );
+      }
       const head = document.createElement('div');
       head.className = 'match-head';
       const text = document.createElement('span');
@@ -737,7 +825,7 @@ function renderResults(matches, user1, user2) {
       // Static structure + escaped name - safe for innerHTML.
       badge.innerHTML =
         '<span class="arrow">🔥</span> <span>' +
-        escapeHtml(r.name) + '&rsquo;s secret</span>';
+        t('row.secret', { name: escapeHtml(r.name) }) + '</span>';
       head.appendChild(text);
       head.appendChild(badge);
       // A "FUCK YEAH!" spill keeps the secret badge; the yeah rides along
@@ -745,7 +833,9 @@ function renderResults(matches, user1, user2) {
       if (r.flag === 'yeah') {
         const yeah = document.createElement('span');
         yeah.className = 'badge yeah';
-        yeah.innerHTML = '<span class="arrow">❤️‍🔥</span> <span>FUCK YEAH!</span>';
+        yeah.innerHTML =
+          '<span class="arrow">❤️‍🔥</span> <span>' +
+          t('row.yeahBadge') + '</span>';
         head.appendChild(yeah);
       }
       if (passed) {
@@ -753,7 +843,7 @@ function renderResults(matches, user1, user2) {
         refused.className = 'badge refused';
         refused.innerHTML =
           '<span class="arrow">🚫</span> <span>' +
-          escapeHtml(otherName) + ' passed</span>';
+          t('row.passed', { name: escapeHtml(otherName) }) + '</span>';
         head.appendChild(refused);
       }
       li.appendChild(head);
@@ -775,7 +865,7 @@ function renderResults(matches, user1, user2) {
       // Static structure + escaped name - safe for innerHTML.
       badge.innerHTML =
         '<span class="arrow">🚫</span> <span>' +
-        escapeHtml(r.name) + ': Not for me</span>';
+        t('row.notForMe', { name: escapeHtml(r.name) }) + '</span>';
       head.appendChild(text);
       head.appendChild(badge);
       li.appendChild(head);
@@ -791,7 +881,10 @@ function renderResults(matches, user1, user2) {
     challengePool.push(
       standard
         ? m.preferences[0].label
-        : m.preferences[0].label + ' + ' + m.preferences[1].label
+        : t('challenge.pair', {
+            a: m.preferences[0].label,
+            b: m.preferences[1].label,
+          })
     );
 
     // Head row: badge + the match text.
@@ -799,9 +892,9 @@ function renderResults(matches, user1, user2) {
     head.className = 'match-head';
 
     const badgeKind = {
-      standard: { className: 'both-chose', label: 'Both chose' },
-      complementary: { className: 'complementary', label: 'Complementary' },
-      'give-take': { className: 'give-take', label: 'Give &amp; take' },
+      standard: { className: 'both-chose', key: 'row.badge.bothChose' },
+      complementary: { className: 'complementary', key: 'row.badge.complementary' },
+      'give-take': { className: 'give-take', key: 'row.badge.giveTake' },
     }[m.type];
 
     const badge = document.createElement('span');
@@ -809,11 +902,13 @@ function renderResults(matches, user1, user2) {
     // Static markup (arrow icon + label) - no user data, so innerHTML is safe.
     if (badgeKind.className === 'give-take') {
       badge.innerHTML =
-        '<span class="arrow">&#8635; &#8634;</span> <span>' + badgeKind.label + '</span>';
+        '<span class="arrow">&#8635; &#8634;</span> <span>' +
+        t(badgeKind.key) + '</span>';
 
     } else {
       badge.innerHTML =
-        '<span class="arrow">&#8596;</span> <span>' + badgeKind.label + '</span>';
+        '<span class="arrow">&#8596;</span> <span>' +
+        t(badgeKind.key) + '</span>';
 
     }
 
@@ -865,10 +960,14 @@ function renderResults(matches, user1, user2) {
         // Name is user input - escape it before interpolating into innerHTML.
         if (f.flag === 'curious') {
           tag.className = 'badge curious ' + f.player;
-          tag.innerHTML = '<span class="arrow">🔥</span> ' + escapeHtml(f.name) + ' is curious to try';
+          tag.innerHTML =
+            '<span class="arrow">🔥</span> ' +
+            t('row.tag.curious', { name: escapeHtml(f.name) });
         } else {
           tag.className = 'badge yeah ' + f.player;
-          tag.innerHTML = '<span class="arrow">❤️‍🔥</span> ' + escapeHtml(f.name) + ': FUCK YEAH!';
+          tag.innerHTML =
+            '<span class="arrow">❤️‍🔥</span> ' +
+            t('row.tag.yeah', { name: escapeHtml(f.name) });
         }
         tagRow.appendChild(tag);
       }
@@ -939,7 +1038,7 @@ function wireUp() {
     if (pool.length === 0) return;
     const text = pool[Math.floor(Math.random() * pool.length)];
     const card = document.getElementById('challenge-card');
-    card.querySelector('.challenge-text').textContent = text + ' - no excuses.';
+    card.querySelector('.challenge-text').textContent = text + t('challenge.suffix');
     card.classList.remove('hidden');
   });
 
@@ -993,19 +1092,38 @@ function init() {
   }
 
   loadConfig()
-    .then(({ config, byId }) => {
+    .then(({ config, byId, strings }) => {
       state.byId = byId;
+      STRINGS = strings;
       state.dareGates = Array.isArray(config.dareGates) ? config.dareGates : [];
       renderPreferenceForm('user1-form');
       renderPreferenceForm('user2-form');
       wireUp();
       showScreen('user1');
+
+      // Console easter egg: sass first, then the whole config for the
+      // curious. Public data only - never a player's picks.
+      console.log(
+        '%cYou opened DevTools in a sex game.\n%cWe expected more from you.',
+        'font-size: 24px; font-weight: bold; color: hotpink;',
+        'font-size: 12px; color: #888;'
+      );
+      console.log(
+        '%cHere\'s the whole config anyway. You\'re welcome.',
+        'font-size: 11px; color: #888;'
+      );
+      console.table(
+        config.preferences.map((p) => ({
+          id: p.id,
+          label: p.label,
+          category: p.category || 'General',
+          complements: (p.complements || []).join(', ') || '—',
+        }))
+      );
     })
     .catch((err) => {
       const el = document.getElementById('load-error');
-      el.textContent =
-        'Could not load preferences: ' + err.message +
-        '. Serve this folder over HTTP (e.g. `python3 -m http.server`) and reload.';
+      el.textContent = t('error.load', { message: err.message });
       el.classList.remove('hidden');
     });
 }

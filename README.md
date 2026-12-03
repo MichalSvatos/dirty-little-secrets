@@ -97,8 +97,8 @@ Any static server works (`npx serve`, VS Code Live Server, …). Opening
 
 Served over HTTP(S), the app is also installable (browser install prompt or
 "Add to Home Screen") and works offline: `sw.js` precaches the shell, while
-`preferences.json` is fetched network-first, so config edits land on the
-next load.
+`preferences.json` and `strings.json` are fetched network-first, so config
+edits land on the next load.
 
 Optional - verify the matching logic:
 
@@ -114,8 +114,9 @@ node matches.test.js
 | `app.js`             | Config loading, screen flow, matching logic          |
 | `styles.css`         | Plain CSS, no frameworks                             |
 | `preferences.json`   | **All** preference options + complementary pairs + dare gates |
+| `strings.json`       | **All** UI text (verdicts, badges, P.S. lines, …) - English only for now, i18n-ready |
 | `manifest.webmanifest` | PWA manifest - name, icons, standalone display    |
-| `sw.js`              | Service worker: precaches the shell (offline), `preferences.json` network-first |
+| `sw.js`              | Service worker: precaches the shell (offline), JSON config network-first |
 | `assets/`            | Fonts (vegan-style) + icons (favicon, PWA, iOS)     |
 | `matches.test.js`    | Node smoke tests for the matching logic              |
 
@@ -158,6 +159,12 @@ gate per entry is rendered at the end of the form, in config order. Each
 player unlocks their own gates, and unlocking is display-only — picks
 survive re-locking.
 
+The rest of the UI text - verdict lines, match badges, P.S. variants,
+challenge sentences - lives in `strings.json`: one block per locale
+(English only for now), `{placeholder}` tokens for interpolation and
+`.one` / `.other` key pairs for plurals. Adding a language is a new
+top-level block, not a rewrite.
+
 ## Matching rules (`computeMatches`)
 
 For every pair (a ∈ user 1's picks, b ∈ user 2's picks):
@@ -198,6 +205,9 @@ Ideas, in no particular order, no promises:
 
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
+
+### 1.4.0
+- NEW - `strings.json` - contains the user-facing copy; preparation for a possible future multi-language support (i18n)
 
 ### 1.3.6
 - FIX - pair marker strikes again ...

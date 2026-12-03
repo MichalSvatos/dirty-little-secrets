@@ -15,7 +15,7 @@
  * on activate).
  * ============================================================ */
 
-const CACHE_VERSION = 'v1.3.6';
+const CACHE_VERSION = 'v1.4.0';
 
 const PRECACHE = [
   './',
@@ -24,6 +24,7 @@ const PRECACHE = [
   './app.js',
   './manifest.webmanifest',
   './preferences.json',
+  './strings.json',
   './assets/fonts/vegan-style.woff2',
 ];
 

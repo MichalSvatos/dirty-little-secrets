@@ -1,0 +1,81 @@
+{
+  "en": {
+    "form.flag.curious": "Curious to try",
+    "form.flag.yeah": "FUCK YEAH!",
+    "form.flag.no": "Not for me",
+    "form.dare.bravery": "+1 bravery",
+    "player.one": "Player 1",
+    "player.two": "Player 2",
+
+    "summary.zero": "Zero matches",
+    "summary.count.one": "{n} match",
+    "summary.count.other": "{n} matches",
+    "summary.exact": "{n} exact",
+    "summary.complementary": "{n} complementary",
+    "summary.giveTake": "{n} Give & take",
+    "summary.hot.one": "❤️‍🔥 {n} HOT MATCH",
+    "summary.hot.other": "❤️‍🔥 {n} HOT MATCHES",
+    "summary.spill.one": "{name} spilled {n} secret",
+    "summary.spill.other": "{name} spilled {n} secrets",
+
+    "verdict.share": "You share {pct}% of your secrets - {tail}",
+    "verdict.tier100": "every single one. Nothing left to negotiate - only to schedule.",
+    "verdict.tier75": "that’s the percentage where eye contact in public stops being a coincidence.",
+    "verdict.tier50": "at least half. The rest is the dare.",
+    "verdict.tier25": "a fine foundation for a very long, interesting argument.",
+    "verdict.tier0": "you clearly went to different lives. Good taste in games, apparently shared.",
+    "verdict.ps.tier100": [
+      "Nobody left anything hidden. Bold. Efficient. We respect it.",
+      "A perfect score. We are legally required to be proud.",
+      "Statistically, you two are one person with two accounts."
+    ],
+    "verdict.ps.tier75": [
+      "The other {rest}% is where the plot twist lives.",
+      "Deadly enough to be a problem. Keep going.",
+      "The other {rest}%? Classified. Next round, maybe."
+    ],
+    "verdict.ps.tier50": [
+      "The other {rest}% is the homework.",
+      "Good stories start on solid ground.",
+      "Enough to be dangerous. Enough to be interesting."
+    ],
+    "verdict.ps.tier25": [
+      "Different, apparently. That’s a feature, not a bug.",
+      "The {rest}% gap is where the banter lives.",
+      "Low overlap, high stakes. It works in your favor."
+    ],
+    "verdict.ps.tier0": [
+      "Next round, spill your flagged picks - curiosity compounds.",
+      "The unshared part isn’t a problem. It’s a to-do list.",
+      "The {rest}% gap is not a problem. It’s a playlist."
+    ],
+    "verdict.psPrefix": "P.S. - ",
+    "verdict.zero.main": "Surprisingly different tastes. At least you both showed up.",
+    "verdict.zero.ps": "Next round, spill your flagged picks - a fine conversation starter.",
+    "verdict.ps.sameName": "You both called yourselves ‘{name}’. Bold. Confusing. Noted.",
+    "verdict.ps.fuckName": "We saw the name field. We’re choosing to be impressed.",
+    "verdict.ps.midnight": "It’s the middle of the night. Of course you’re here. The other {rest}% can wait till morning.",
+
+    "summary.voided": "Round voided.",
+    "verdict.cheat.one": "{name} checked all {n}. That’s not a list. That’s a net.",
+    "verdict.cheat.one.ps": "Compatibility: voided. We keep the receipt.",
+    "verdict.cheat.both": "You both checked all {n}. Fine. We’re washing our hands.",
+    "list.withheld": "The matches? Withheld. They exist. You just can’t have them.",
+
+    "row.badge.bothChose": "Both chose",
+    "row.badge.complementary": "Complementary",
+    "row.badge.giveTake": "Give & take",
+    "row.secret": "{name}’s secret",
+    "row.passed": "{name} passed",
+    "row.notForMe": "{name}: Not for me",
+    "row.tag.curious": "{name} is curious to try",
+    "row.tag.yeah": "{name}: FUCK YEAH!",
+    "row.yeahBadge": "FUCK YEAH!",
+
+    "challenge.spill": "{name} tries {label}",
+    "challenge.pair": "{a} + {b}",
+    "challenge.suffix": " - no excuses.",
+
+    "error.load": "Could not load preferences: {message}. Serve this folder over HTTP (e.g. `python3 -m http.server`) and reload."
+  }
+}
