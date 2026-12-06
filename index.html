@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <p class="jump-hint">Psst — <kbd>1</kbd>–<kbd>5</kbd> skip straight to a section.</p>
   <main class="card">
     <!-- Title + decorative glow (CSS-only particle effect) -->
     <div class="card__title">
@@ -85,7 +86,7 @@
 
     <!-- Step 1: User 1 -->
     <section id="screen-user1" class="screen">
-      <h2>Player One&nbsp; - pick your poisons</h2>
+      <h2 tabindex="-1">Player One&nbsp; - pick your poisons</h2>
       <form id="user1-form"></form>
       <!-- Also outside the form, like the name input: it's a per-player
            flag, not a preference, so the form's submit/reset must not
@@ -150,7 +151,7 @@
 
     <!-- Step 2: Waiting for User 2 -->
     <section id="screen-waiting" class="screen hidden">
-      <h2>Hand it over</h2>
+      <h2 tabindex="-1">Hand it over</h2>
       <p class="waiting-line">Waiting for <strong>Player Two</strong> to join<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></p>
       <div class="actions">
         <button id="btn-continue" class="btn primary add-rotating-gradient">Continue (Player Two)</button>
@@ -159,7 +160,8 @@
 
     <!-- Step 3: User 2 -->
     <section id="screen-user2" class="screen hidden">
-      <h2>Player Two&nbsp; - pick your poisons</h2>
+      <h2 tabindex="-1">Player Two&nbsp; - pick your poisons</h2>
+      <p class="jump-hint">Psst — <kbd>1</kbd>–<kbd>5</kbd> skip straight to a section.</p>
       <form id="user2-form"></form>
       <!-- Same as above: spill toggle + name live outside the form. -->
       <fieldset class="row row--spill">
@@ -214,7 +216,7 @@
 
     <!-- Step 4: Results -->
     <section id="screen-results" class="screen hidden">
-      <h2>Your matches</h2>
+      <h2 tabindex="-1">Your matches</h2>
       <p id="match-summary" class="summary"></p>
       <p id="compat-verdict" class="verdict hidden"></p>
       <div id="match-list"></div>

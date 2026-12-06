@@ -212,6 +212,10 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.5.3
+- NEW - keyboard navigation support
+- UPDATE - preferences (clarification)
+
 ### 1.5.2
 - UPDATE - preferences (clarification)
 - UPDATE - README (icons)

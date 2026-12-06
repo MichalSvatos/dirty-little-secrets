@@ -195,6 +195,18 @@ function showScreen(name) {
   }
 }
 
+/** Move focus to the top of a screen (its heading, else first control).
+    Called on real transitions: when the button that led here goes
+    display:none, focus would otherwise drop to <body> and keyboard /
+    screen-reader users would be stranded at the top of the document. */
+function focusScreen(name) {
+  const screen = document.getElementById('screen-' + name);
+  const target =
+    screen.querySelector('h1, h2') ||
+    screen.querySelector('button, input, select, a');
+  if (target) target.focus();
+}
+
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => (
     { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -240,6 +252,9 @@ function renderPreferenceForm(formId) {
   const buildFieldset = (category, prefs, gate) => {
     const fieldset = document.createElement('fieldset');
     fieldset.innerHTML = '<legend>' + escapeHtml(category) + '</legend>';
+    // tabindex="-1": a focus target for section-jump (keys 1-5),
+    // never reachable by Tab.
+    fieldset.querySelector('legend').setAttribute('tabindex', '-1');
 
     let rowParent = fieldset;
     if (gate) {
@@ -997,11 +1012,13 @@ function wireUp() {
       nos: collectNos('user1-form'),
     };
     showScreen('waiting');
+    focusScreen('waiting');
   });
 
   // Waiting: User 2 joins via "Continue".
   document.getElementById('btn-continue').addEventListener('click', () => {
     showScreen('user2');
+    focusScreen('user2');
   });
 
   // Nuclear option and Secrets are mutually exclusive: checking one
@@ -1018,6 +1035,31 @@ function wireUp() {
       if (nuclear.checked) spill.checked = false;
     });
   }
+
+  // Section jump: keys 1-5 skip to the nth category of the visible
+  // form (visual order, dare sections included). A one-off scroll +
+  // focus effect; everything else about the jump stays CSS. Guarded
+  // so it never fires while typing a name, behind the content gate,
+  // or on a screen without a form.
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    const n = Number(e.key);
+    if (!Number.isInteger(n) || n < 1 || n > 5) return;
+    const active = document.activeElement;
+    if (active instanceof HTMLInputElement && (active.type || 'text') === 'text') return;
+    const screen = document.getElementById('screen-user1').classList.contains('hidden')
+      ? document.getElementById('screen-user2')
+      : document.getElementById('screen-user1');
+    if (screen.classList.contains('hidden')) return;
+    if (!document.getElementById('content-gate').classList.contains('hidden')) return;
+    const form = document.getElementById(screen.id.replace('screen-', '') + '-form');
+    const group = form.querySelectorAll('fieldset')[n - 1];
+    const legend = group ? group.querySelector('legend') : null;
+    if (!legend) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    legend.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    legend.focus({ preventScroll: true });
+  });
 
   // User 2: pick preferences, then "See what we've got" -> compute + show results.
   document.getElementById('user2-form').addEventListener('submit', (e) => {
@@ -1039,6 +1081,7 @@ function wireUp() {
       state.user2
     );
     showScreen('results');
+    focusScreen('results');
     // Results replace the long form below the fold - jump back to the top.
     window.scrollTo(0, 0);
   });
@@ -1049,6 +1092,7 @@ function wireUp() {
     state.user2 = null;
     resetForms();
     showScreen('user1');
+    focusScreen('user1');
     window.scrollTo(0, 0);
   });
 
@@ -1103,8 +1147,17 @@ function init() {
   if (CONTENT_GATE) {
     const gate = document.getElementById('content-gate');
     gate.classList.remove('hidden');
+    // aria-modal is a claim; inert makes it a fact — the background is
+    // out of the Tab order while the gate is up. The gate is a sibling
+    // of <main>, so it stays focusable.
+    const backdrop = [document.querySelector('main'), document.querySelector('footer')];
+    backdrop.forEach((el) => { el.inert = true; });
     const gateYes = document.getElementById('btn-gate-yes');
-    gateYes.addEventListener('click', () => gate.classList.add('hidden'));
+    gateYes.addEventListener('click', () => {
+      gate.classList.add('hidden');
+      backdrop.forEach((el) => { el.inert = false; });
+      focusScreen('user1');
+    });
     document.getElementById('btn-gate-no').addEventListener('click', () => {
       window.location.replace('https://spaceplace.nasa.gov/menu/play/games/');
     });

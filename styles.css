@@ -130,6 +130,69 @@ body {
   border: 0;
 }
 
+/* Keyboard focus — custom controls (appearance:none checkboxes,
+   visually-hidden pills) get a visible ring while a keyboard drives
+   the page. :focus-visible = keyboard only, so mouse clicks stay
+   ring-free. Screen-transition headings and section-jump legends
+   (tabindex="-1") are focus targets, not controls — a ring there
+   would be noise. */
+label.pref:has(input:focus-visible),
+.row:has(input:focus-visible),
+label.flag:has(input:focus-visible),
+label.dare:has(input:focus-visible),
+.btn:focus-visible {
+  outline: 2px solid var(--curious);
+  outline-offset: .25rem;
+}
+
+.row input[type="checkbox"]:focus-visible {
+  outline: 0;
+}
+
+.screen h2:focus,
+legend:focus {
+  outline: none;
+}
+
+/* Section-jump hint under the form heading. Baseline values -
+   polish pending. */
+.jump-hint {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  margin: 0;
+  background: var(--card);
+  padding: .25rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--border-radius-400);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.jump-hint kbd {
+  display: inline-block;
+  padding: 0 .4em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: .25em;
+  background: var(--card);
+  color: var(--ink);
+  font-size: .9em;
+  font-family: inherit;
+}
+
+/* Touch-primary devices have no keyboard to hint at. pointer:coarse
+   tests the primary input method (not the screen size), so a
+   touchscreen laptop with a mouse keeps the hint. */
+@media (pointer: coarse) {
+  .jump-hint {
+    display: none;
+  }
+}
+
 @property --angle-gradient {
 	syntax: "<angle>";
 	initial-value: 0deg;
@@ -492,6 +555,7 @@ legend {
 .dare-group:has(.dare-toggle:checked) .dare-reveal-inner {
   visibility: visible;
   transition: visibility 0s 0s;
+  overflow: visible;
 }
 
 /* The wink: shown while the gate is open, pops in a beat late. */
@@ -909,6 +973,7 @@ label.pref {
   border-radius: 100vmax;
   position: relative;
   width: 100%;
+  transition: outline-offset 150ms ease-in-out;
 
   /* UX - bigger labels for touch screen devices */
   @media (pointer:coarse) {
