@@ -180,6 +180,61 @@ body {
 	}
 }
 
+
+
+/* Nuclear variant of .add-rotating-gradients — same mechanism,
+   radioactive palette. Reuses the existing @property --angle-gradient
+   and @keyframes gradientRotation (not duplicated here). */
+.add-rotating-gradients-nuclear {
+  position: relative;
+  box-shadow: inset 0 0 4px 1px hsl(95 100% 55% / .35);
+}
+
+.add-rotating-gradients-nuclear::before,
+.add-rotating-gradients-nuclear::after {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background-image: conic-gradient(
+      from var(--angle-gradient),
+    hsl(84 100% 58%)   0%,    /* yellow-green — seam */
+    hsl(150 90% 32%)    4%,   /* deep teal-green (dark) */
+    hsl(55 100% 55%)    8%,   /* acid yellow (bright) */
+    hsl(120 100% 28%)  16%,   /* dark forest (dark) */
+    hsl(90 100% 72%)   24%,   /* hot chartreuse (bright) */
+    hsl(60 100% 55%)   40%,   /* yellow */
+    hsl(160 100% 38%)  42%,   /* reactor teal (cool, dark) */
+    hsl(84 100% 80%)   49%,   /* near-white core (brightest) */
+    hsl(120 100% 30%)  61%,   /* deep green (dark) */
+    hsl(55 100% 58%)   75%,   /* acid yellow (bright) */
+    hsl(140 100% 45%)  84%,   /* emerald */
+    hsl(84 100% 58%)   96%    /* matches 0% — seamless */
+  );
+  z-index: -1;
+  opacity: 1;
+  transition: opacity 1250ms ease-in-out;
+}
+
+.add-rotating-gradients-nuclear::before {
+  filter: blur(10px);
+  inset: -8px -1px -1px -1px;
+  animation: gradientRotation 5s linear infinite;
+}
+
+.add-rotating-gradients-nuclear::after {
+  filter: blur(2px);
+  animation: gradientRotation 3s linear infinite;
+  border-radius: .5rem;
+  inset: -11px -1px -1px -1px;
+  transition: filter 200ms ease-in-out;
+}
+
+.add-rotating-gradients-nuclear:hover::after {
+  filter: blur(0px);
+}
+
+
 /* Neon panel — glow built from the existing palette:
    hot pink drop, violet ambient flare, dark-pink inner rim. */
 .card {
@@ -652,6 +707,195 @@ legend {
 .spill-row:has(input[type="checkbox"]:checked) .spill-desc {
   color: var(--white);
 }
+
+/* "Nuclear option" toggle (SAFE / ARMED) — reveals every pick, flagged or
+   not. Outside the form, like the spill toggle; mutually exclusive with
+   it (app.js). Mirrors .spill-row; baseline styling only. */
+.nuclear-row {
+  margin: 2rem 0 0 0;
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  border: 1px solid var(--fire-base);
+  position: relative;
+  transition: border-color var(--transition-timing) ease-in-out, background var(--transition-timing) ease-in-out, box-shadow var(--transition-timing) ease-in-out;
+}
+
+.nuclear-row:hover {
+  border-color: var(--fire-glow);
+}
+
+.nuclear-row legend {
+  color: var(--fire-deep);
+  transition: min-width 750ms ease-in-out;
+  min-width: 1rem;
+  position: relative;
+}
+
+.nuclear-row legend > span {
+  left: 0;
+  translate: 0 0;
+}
+
+.nuclear-row:hover legend {
+  color: var(--fire-ember);
+  text-shadow: 0 0 15px var(--fire-glow), 0 0 2px var(--fire-mid);
+}
+
+.nuclear-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted);
+  z-index: 1;
+  text-transform: uppercase;
+}
+
+.nuclear-row label:hover {
+  color: var(--white);
+}
+
+.nuclear-row label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: transparent;
+  z-index: 5;
+}
+
+.nuclear-row input[type="checkbox"] {
+  accent-color: var(--no-red);
+  width: 1.125rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  appearance: none;
+}
+
+.nuclear-row .nuclear-icon {
+  filter: saturate(0) brightness(.9) invert(.2);
+  font-size: 1.125rem;
+  text-shadow: none;
+  position: absolute;
+  rotate: 0deg;
+  transition: rotate 750ms ease-in-out;
+}
+
+.nuclear-row input[type="checkbox"]:checked + .nuclear-icon {
+  filter: none;
+  animation: nuclear-pulse 1s ease-in-out infinite;
+  rotate: 360deg;
+}
+
+.nuclear-row span[data-state="on"],
+.nuclear-row span[data-state="off"] {
+  display: none;
+  text-wrap-style: pretty;
+}
+
+.nuclear-row:has(input[type="checkbox"]:not(:checked)) span[data-state="off"] {
+  display: inline-block;
+}
+
+.nuclear-row:has(input[type="checkbox"]:checked) span[data-state="on"] {
+  display: inline-block;
+}
+
+.nuclear-row:has(input[type="checkbox"]:checked) label span[data-state="on"] {
+  color: var(--curious);
+}
+
+.nuclear-row:has(input[type="checkbox"]:checked) {
+  border-color: var(--fire-core);
+  --_radiation: rgba(250, 115, 21, 10%);
+  --_radiationbg: #281000;
+  /*background: repeating-radial-gradient(circle at 1.575rem 2.075rem, transparent 0px, transparent 14px, var(--_radiation) 14px, var(--_radiation) 15px);*/
+  box-shadow: inset 0 0 40px -5px var(--fire-glow), 0 0 40px -5px var(--fire-glow);
+  /* background-image: repeating-radial-gradient(circle at 1.6rem 2.1rem, transparent 0, var(--bg) 24px), repeating-linear-gradient(#000000, #000000); */
+  background: radial-gradient(circle farthest-side at 0% 50%, var(--_radiationbg) 23.5%, #0000 0) 10.5px 15px, radial-gradient(circle farthest-side at 0% 50%, var(--_radiation) 24%, #0000 0) 9.5px 15px, linear-gradient(var(--_radiationbg) 14%, #0000 0, #0000 85%, var(--_radiationbg) 0) 0 0, linear-gradient(150deg, var(--_radiationbg) 24%, var(--_radiation) 0, var(--_radiation) 26%, #0000 0, #0000 74%, var(--_radiation) 0, var(--_radiation) 76%, var(--_radiationbg) 0) 0 0, linear-gradient(30deg, var(--_radiationbg) 24%, var(--_radiation) 0, var(--_radiation) 26%, #0000 0, #0000 74%, var(--_radiation) 0, var(--_radiation) 76%, var(--_radiationbg) 0) 0 0, linear-gradient(90deg, var(--_radiation) 2%, var(--_radiationbg) 0, var(--_radiationbg) 98%, var(--_radiation) 0%) 0 0 var(--_radiationbg);
+  background-size: 20px 30px;
+  animation: nuclear-pulse-fieldset 3s ease-in-out infinite;
+}
+
+.nuclear-row .nuclear-desc {
+  display: block;
+  color: var(--muted);
+  margin-top: .25rem;
+  z-index: 1;
+  position: relative;
+}
+
+.nuclear-row:has(input[type="checkbox"]:checked) .nuclear-desc {
+  color: var(--white);
+  font-family: monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0px 3px 4px black;
+  line-height: 1.8;
+}
+
+.nuclear-row:has(input[type="checkbox"]:checked) .radiation-symbol {
+  opacity: .05;
+}
+
+@keyframes nuclear-pulse {
+  0%, 100% {
+    text-shadow: 0 0 3px var(--fire-ember), 0 0 5px var(--fire-core);
+  }
+  50% {
+    text-shadow: 0 0 8px var(--fire-ember), 0 0 20px var(--fire-core);
+  }
+}
+
+@keyframes nuclear-pulse-fieldset {
+  0%, 100% {
+    box-shadow: inset 0 0 20px -5px var(--fire-glow), 0 0 10px -5px var(--fire-glow);
+  }
+  50% {
+    box-shadow: inset 0 0 40px -5px var(--fire-glow), 0 0 40px -5px #765821;
+  }
+}
+
+.nuclear-row:has(input[type="checkbox"]:checked) legend {
+  color: var(--fire-ember);
+  border-radius: var(--border-radius-400);
+  outline: 1px solid var(--fire-core);
+  box-shadow: inset 0 0 13px -2px var(--fire-core);
+  min-width: 100%;
+  background: #281000;
+  background-image: repeating-linear-gradient(45deg, rgb(255 127 0 / 7%) 0px, rgb(255 127 0 / 7%) 4px, transparent 4px, transparent 16px);
+}
+
+.radiation-symbol {
+	width: 4rem;
+	height: 4rem;
+	border-radius: 50%;
+	background: conic-gradient(white 17%, black 0 33%,
+		white 0 50%, black 0 67%,
+		white 0 83%, black 0);
+	position: relative;
+  transform: rotate(30deg);
+  position: absolute;
+  right: 1rem;
+  top: 0;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.radiation-symbol::after {
+	content: '';
+	width: 20%;
+	height: 20%;
+	background-color: black;
+	border: 4px solid white;
+	border-radius: 50%;
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translateX(-50%) translateY(-50%);
+}
+
 
 .pref-row {
   display: flex;

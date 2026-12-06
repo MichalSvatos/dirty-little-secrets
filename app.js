@@ -461,16 +461,17 @@ function readName(inputId) {
 }
 
 function resetForms() {
-  for (const [formId, nameInputId, spillId, honorId] of [
-    ['user1-form', 'user1-name', 'user1-spill', 'user1-honor'],
-    ['user2-form', 'user2-name', 'user2-spill', 'user2-honor'],
+  for (const [formId, nameInputId, spillId, nuclearId, honorId] of [
+    ['user1-form', 'user1-name', 'user1-spill', 'user1-nuclear', 'user1-honor'],
+    ['user2-form', 'user2-name', 'user2-spill', 'user2-nuclear', 'user2-honor'],
   ]) {
     const form = document.getElementById(formId);
     form.reset();
-    // The name input, spill toggle and honor checkbox live outside the
-    // forms, so clear them explicitly.
+    // The name input, spill toggle, nuclear toggle and honor checkbox
+    // live outside the forms, so clear them explicitly.
     document.getElementById(nameInputId).value = '';
     document.getElementById(spillId).checked = false;
+    document.getElementById(nuclearId).checked = false;
     // Re-arm the honor gate for the next round.
     document.getElementById(honorId).checked = false;
     // form.reset() leaves revealed flag rows visible - hide them again.
@@ -522,9 +523,10 @@ function renderResults(matches, user1, user2) {
   const name1 = user1.name || t('player.one');
   const name2 = user2.name || t('player.two');
 
-  // Spilled secrets: for each player who opted in, every flagged
-  // ("curious to try" / "FUCK YEAH!") pick that did NOT produce a match
-  // becomes its own row in the list.
+  // Spilled secrets: for each player who opted in, picks that did NOT
+  // produce a match become their own rows in the list. "Secrets" spills
+  // the flagged ones ("curious to try" / "FUCK YEAH!"); the "Nuclear
+  // option" spills everything, flagged or not.
   const matchedIds = new Set();
   for (const m of matches) for (const p of m.preferences) matchedIds.add(p.id);
   const spills = [];
@@ -532,9 +534,10 @@ function renderResults(matches, user1, user2) {
     [user1, name1, 'player1'],
     [user2, name2, 'player2'],
   ]) {
-    if (!user.spill) continue;
+    if (!user.spill && !user.nuclear) continue;
     for (const s of user.selections) {
-      if (!s.flag || matchedIds.has(s.id)) continue;
+      if (matchedIds.has(s.id)) continue;
+      if (!user.nuclear && !s.flag) continue;
       const pref = state.byId.get(s.id);
       if (!pref) continue;
       spills.push({ pref, name, player, flag: s.flag });
@@ -989,6 +992,7 @@ function wireUp() {
     state.user1 = {
       name: readName('user1-name'),
       spill: document.getElementById('user1-spill').checked,
+      nuclear: document.getElementById('user1-nuclear').checked,
       selections: collectSelection('user1-form'),
       nos: collectNos('user1-form'),
     };
@@ -1000,12 +1004,28 @@ function wireUp() {
     showScreen('user2');
   });
 
+  // Nuclear option and Secrets are mutually exclusive: checking one
+  // unchecks the other. (State logic, like the curious/yeah chips; the
+  // Safe/Armed and Sealed/Spilled swaps stay CSS-only. Programmatic
+  // unchecking fires no event, so there's no recursion.)
+  for (const prefix of ['user1', 'user2']) {
+    const spill = document.getElementById(prefix + '-spill');
+    const nuclear = document.getElementById(prefix + '-nuclear');
+    spill.addEventListener('change', () => {
+      if (spill.checked) nuclear.checked = false;
+    });
+    nuclear.addEventListener('change', () => {
+      if (nuclear.checked) spill.checked = false;
+    });
+  }
+
   // User 2: pick preferences, then "See what we've got" -> compute + show results.
   document.getElementById('user2-form').addEventListener('submit', (e) => {
     e.preventDefault();
     state.user2 = {
       name: readName('user2-name'),
       spill: document.getElementById('user2-spill').checked,
+      nuclear: document.getElementById('user2-nuclear').checked,
       selections: collectSelection('user2-form'),
       nos: collectNos('user2-form'),
     };

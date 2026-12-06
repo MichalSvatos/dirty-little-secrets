@@ -39,6 +39,10 @@ Features:
 - **"Spill" (the SEALED / SPILLED toggle)** - a player's flagged picks (`Curious to try` or
   `F*CK YEAH!`) appear in the results as `X's secret` rows even when
   they don't match, grouped by category after that category's matches.
+- **"Nuclear option" (the SAFE / ARMED toggle)** - every pick a player
+  checked appears in the results as a `X's secret` row, flagged or not —
+  the full reveal. Mutually exclusive with "Spill": checking one unchecks
+  the other.
 - **Three match types** - exact matches as **"Both chose"** rows;
   complementary opposites (e.g. giving ↔ receiving a massage) as
   **"Complementary"** rows; and when *both* players check *both* sides of an
@@ -182,10 +186,12 @@ collected as `{ id, flag }` objects, where `flag` is the choice's flag
 (`"curious"`, `"yeah"`, or `null`), plus a separate `nos` list of the
 **`Not for me`** ids. Flags and nos are display-only: they never affect
 matching. The dare gates are display-only too — they only control when a
-category's checkboxes unfold on the form. "Spill" is likewise
-display-only: it only controls whether a player's flagged picks show up in
-the results when they don't match, and a no only surfaces in the results
-when it addresses a pick the partner actually made.
+category's checkboxes unfold on the form. "Spill" and the "Nuclear
+option" are display-only as well: "Spill" lets a player's flagged
+unmatched picks show up as `X's secret` rows, the "Nuclear option" lets
+every unmatched pick, flagged or not (the two are mutually exclusive),
+and a no only surfaces in the results when it addresses a pick the
+partner actually made.
 
 ## TODO
 
@@ -205,6 +211,9 @@ Ideas, in no particular order, no promises:
 
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
+
+### 1.5.0
+- NEW - added "Nuclear option" - reveals everything
 
 ### 1.4.0
 - NEW - `strings.json` - contains the user-facing copy; preparation for a possible future multi-language support (i18n)

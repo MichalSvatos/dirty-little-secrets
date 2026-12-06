@@ -104,6 +104,23 @@
         </span>
       </fieldset>
 
+      <!-- Nuclear option: outside the form, like spill. Mutually
+           exclusive with the spill toggle (app.js). -->
+      <fieldset class="nuclear-row">
+        <div class="radiation-symbol"></div>
+        <legend><span>Nuclear option</span></legend>
+        <label>
+          <input id="user1-nuclear" type="checkbox">
+          <span class="nuclear-icon">☢️</span>
+          <span data-state="off">Safe</span>
+          <span data-state="on">Armed</span>
+        </label>
+        <span class="nuclear-desc">
+          <span data-state="off">It's off. You're safe. For now.</span>
+          <span data-state="on">Everything you checked gets revealed. Flagged or not!</span>
+        </span>
+      </fieldset>
+
       <!-- Honor gate: blocks submit until ticked (CSS-only, see .honor
            in styles.css). Outside the form like spill/name — the form's
            innerHTML is rebuilt by JS and would wipe it. -->
@@ -156,6 +173,20 @@
         <span class="spill-desc">
           <span data-state="off">Your <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> picks only get revealed if your partner picked them too.</span>
           <span data-state="on">Every <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> pick you ticked gets revealed - even the ones your partner didn't pick!</span>
+        </span>
+      </fieldset>
+      <!-- Nuclear option: same as Player One's. -->
+      <fieldset class="nuclear-row">
+        <legend><span>Nuclear option</span></legend>
+        <label>
+          <input id="user2-nuclear" type="checkbox">
+          <span class="nuclear-icon">☢️</span>
+          <span data-state="off">Safe</span>
+          <span data-state="on">Armed</span>
+        </label>
+        <span class="nuclear-desc">
+          <span data-state="off">It's off. You're safe. For now.</span>
+          <span data-state="on">Everything you checked gets revealed. Flagged or not!</span>
         </span>
       </fieldset>
       <!-- Honor gate: same as Player One's. -->
