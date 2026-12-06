@@ -37,9 +37,9 @@
     { "id": "anal_receive", "label": "Anal play passive (receiving)", "category": "Practices", "complements": ["anal_give"] },
     { "id": "locations", "label": "Unusual locations (car, park, anywhere public-ish)", "category": "Practices", "complements": [] },
 
-    { "id": "top", "label": "Top", "category": "Power Dynamics", "complements": ["bottom"] },
-    { "id": "bottom", "label": "Bottom", "category": "Power Dynamics", "complements": ["top"] },
-    { "id": "versatile", "label": "Versatile (top and bottom)", "category": "Power Dynamics", "complements": [] },
+    { "id": "top", "label": "Top (the one giving)", "category": "Power Dynamics", "complements": ["bottom"] },
+    { "id": "bottom", "label": "Bottom (the one receiving)", "category": "Power Dynamics", "complements": ["top"] },
+    { "id": "versatile", "label": "Versatile (both, mood-dependent)", "category": "Power Dynamics", "complements": [] },
     { "id": "praise_give", "label": "Praising a partner", "category": "Power Dynamics", "complements": ["praise_receive"] },
     { "id": "praise_receive", "label": "Loving to be praised", "category": "Power Dynamics", "complements": ["praise_give"] },
     { "id": "roleplay", "label": "Roleplay (scenarios, characters ...)", "category": "Power Dynamics", "complements": [] },

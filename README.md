@@ -19,27 +19,27 @@
 2. **Player Two** clicks **Continue**, checks preferences, and clicks
    **See what we've got**.
 3. The app shows every **match** — exact, complementary, or `Give & take` —
-   with each player's intensity (`Curious to try` or `F*CK YEAH!`), and
-   any hard `Not for me` answers to things the partner picked.
+   with each player's intensity (`🔥 Curious to try` or `❤️‍🔥 F*CK YEAH!`), and
+   any hard `🚫 Not for me` answers to things the partner picked.
 
 Features:
 
 - **Choice flags** - each checked preference reveals up to three optional
-  flags as extra parameters of the choice: `Curious to try` (a milder
-  yes), `F*CK YEAH!` (the enthusiastic one - mutually exclusive with
-  curious), and `Not for me` (a hard no; checking it unchecks the
+  flags as extra parameters of the choice: `🔥 Curious to try` (a milder
+  yes), `❤️‍🔥 F*CK YEAH!` (the enthusiastic one - mutually exclusive with
+  curious), and `🚫 Not for me` (a hard no; checking it unchecks the
   preference, so it works on rows you didn't pick either).
 - **Names** - each player can optionally enter a name, which is shown in
   the results in place of "Player 1" / "Player 2".
-- **The dare** - the deep-cut categories (Kinks and Niche) sit at the end
+- 🔒 **The dare** - the deep-cut categories (Kinks and Niche) sit at the end
   of each list with their rows hidden behind a dare row under the
   category heading. Tapping it unfolds the list in place, right below
   the gate — each player dares independently, and re-locking never
   clears a pick (hiding is display-only).
-- **"Spill" (the SEALED / SPILLED toggle)** - a player's flagged picks (`Curious to try` or
-  `F*CK YEAH!`) appear in the results as `X's secret` rows even when
+- **"Spill" (the SEALED / SPILLED toggle)** - a player's flagged picks (`🔥 Curious to try` or
+  `❤️‍🔥 F*CK YEAH!`) appear in the results as `X's secret` rows even when
   they don't match, grouped by category after that category's matches.
-- **"Nuclear option" (the SAFE / ARMED toggle)** - every pick a player
+- **☢️ "Nuclear option" (the SAFE / ARMED toggle)** - every pick a player
   checked appears in the results as a `X's secret` row, flagged or not —
   the full reveal. Mutually exclusive with "Spill": checking one unchecks
   the other.
@@ -50,14 +50,14 @@ Features:
   instead of a redundant `Complementary` row on top of two `Both chose` rows.
 - **Flags in the results** - a flagged pick gets a badge on its match row
   (`{name} is curious to try`, `❤️‍🔥 {name}: F*CK YEAH!`), and a match
-  where **both** players chose `F*CK YEAH!` gets a special visual
+  where **both** players chose `🔥 F*CK YEAH!` gets a special visual
   treatment.
-- **`Not for me` in the results** - a hard no that addresses a pick the
+- **`🚫 Not for me` in the results** - a hard no that addresses a pick the
   partner made shows as its own **`🚫 {name}: Not for me`** row (the match
   itself stands); on a partner's spilled secret it softens to a
   **`{name} passed`** badge, and that secret then stays out of the
   challenge pool.
-- **Pick a challenge** - after the reveal, a random challenge is drawn
+- **🎲 Pick a challenge** - after the reveal, a random challenge is drawn
   from this round's matches and un-refused spilled secrets
   (`"... - no excuses."`).
 - **Installable PWA** - add it to your home screen (browser install prompt
@@ -184,7 +184,7 @@ All three match types are computed, covered by `matches.test.js`, and shown
 in the results (`Both chose`, `Complementary`, `Give & take`). Selections are
 collected as `{ id, flag }` objects, where `flag` is the choice's flag
 (`"curious"`, `"yeah"`, or `null`), plus a separate `nos` list of the
-**`Not for me`** ids. Flags and nos are display-only: they never affect
+`🚫 Not for me` ids. Flags and nos are display-only: they never affect
 matching. The dare gates are display-only too — they only control when a
 category's checkboxes unfold on the form. "Spill" and the "Nuclear
 option" are display-only as well: "Spill" lets a player's flagged
@@ -211,6 +211,10 @@ Ideas, in no particular order, no promises:
 
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
+
+### 1.5.2
+- UPDATE - preferences (clarification)
+- UPDATE - README (icons)
 
 ### 1.5.1
 - small CSS refactor
