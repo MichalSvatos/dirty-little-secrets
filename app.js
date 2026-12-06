@@ -249,7 +249,7 @@ function renderPreferenceForm(formId) {
       const label = document.createElement('label');
       label.className = 'dare';
       label.innerHTML =
-        '<input type="checkbox" class="dare-toggle"> ' +
+        '<input type="checkbox" class="dare-toggle sr-only"> ' +
         '<span class="dare-locked">' + escapeHtml(gate.locked) + '</span>' +
         '<span class="dare-revealed">' + escapeHtml(gate.revealed) + '</span>';
       fieldset.appendChild(label);
@@ -286,17 +286,17 @@ function renderPreferenceForm(formId) {
       // preference is checked; two intensities of the same yes, so
       // mutually exclusive with each other.
       const curious = document.createElement('label');
-      curious.className = 'curious hidden not-selected';
+      curious.className = 'curious flag hidden not-selected';
       curious.dataset.curiousFor = p.id;
       curious.innerHTML =
-        '<input type="checkbox"> ' +
+        '<input type="checkbox" class="sr-only"> ' +
         '<span>' + t('form.flag.curious') + '</span>';
 
       const yeah = document.createElement('label');
-      yeah.className = 'yeah hidden not-selected';
+      yeah.className = 'yeah flag hidden not-selected';
       yeah.dataset.yeahFor = p.id;
       yeah.innerHTML =
-        '<input type="checkbox"> ' +
+        '<input type="checkbox" class="sr-only"> ' +
         '<span>' + t('form.flag.yeah') + '</span>';
 
       // "Not for me!" - a hard no, exclusive with the pick and with both
@@ -304,10 +304,10 @@ function renderPreferenceForm(formId) {
       // a CHECKED no keeps itself visible (it holds the row's state) even
       // though the pick is off.
       const no = document.createElement('label');
-      no.className = 'no hidden not-selected';
+      no.className = 'no flag hidden not-selected';
       no.dataset.noFor = p.id;
       no.innerHTML =
-        '<input type="checkbox"> ' +
+        '<input type="checkbox" class="sr-only"> ' +
         '<span>' + t('form.flag.no') + '</span>';
 
       // The three flag chips, grouped so CSS can lay them out as one unit.

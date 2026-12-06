@@ -90,15 +90,15 @@
       <!-- Also outside the form, like the name input: it's a per-player
            flag, not a preference, so the form's submit/reset must not
            treat it as one. -->
-      <fieldset class="spill-row">
+      <fieldset class="row row--spill">
         <legend>Secrets</legend>
         <label>
           <input id="user1-spill" type="checkbox">
-          <span class="spill-flame">🔥</span>
+          <span class="row__icon">🔥</span>
           <span data-state="off">Sealed</span>
           <span data-state="on">Spilled</span>
         </label>
-        <span class="spill-desc">
+        <span class="row__desc">
           <span data-state="off">Your <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> picks only get revealed if your partner picked them too.</span>
           <span data-state="on">Every <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> pick you ticked gets revealed - even the ones your partner didn't pick!</span>
         </span>
@@ -106,16 +106,16 @@
 
       <!-- Nuclear option: outside the form, like spill. Mutually
            exclusive with the spill toggle (app.js). -->
-      <fieldset class="nuclear-row">
+      <fieldset class="row row--nuclear add-rotating-gradient add-rotating-gradient--nuclear">
         <div class="radiation-symbol"></div>
         <legend><span>Nuclear option</span></legend>
         <label>
           <input id="user1-nuclear" type="checkbox">
-          <span class="nuclear-icon">☢️</span>
+          <span class="row__icon">☢️</span>
           <span data-state="off">Safe</span>
           <span data-state="on">Armed</span>
         </label>
-        <span class="nuclear-desc">
+        <span class="row__desc">
           <span data-state="off">It's off. You're safe. For now.</span>
           <span data-state="on">Everything you checked gets revealed. Flagged or not!</span>
         </span>
@@ -124,14 +124,14 @@
       <!-- Honor gate: blocks submit until ticked (CSS-only, see .honor
            in styles.css). Outside the form like spill/name — the form's
            innerHTML is rebuilt by JS and would wipe it. -->
-      <fieldset class="honor-row">
+      <fieldset class="row row--honor">
         <legend>Honor system *</legend>
         <label>
           <input id="user1-honor" class="honor" type="checkbox">
-          <span class="honor-pact">🤝</span>
+          <span class="row__icon">🤝</span>
           This list is the real me
         </label>
-        <div class="honor-desc">The box is the handshake. Check it to continue.</div>
+        <div class="row__desc">The box is the handshake. Check it to continue.</div>
       </fieldset>
 
       <div class="waiting-line">Waiting for the handshake<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></div>
@@ -144,7 +144,7 @@
                placeholder="Player One" autocomplete="off">
       </div>
       <div class="actions">
-        <button type="submit" form="user1-form" class="btn primary add-rotating-gradients">I'm in</button>
+        <button type="submit" form="user1-form" class="btn primary add-rotating-gradient">I'm in</button>
       </div>
     </section>
 
@@ -153,7 +153,7 @@
       <h2>Hand it over</h2>
       <p class="waiting-line">Waiting for <strong>Player Two</strong> to join<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></p>
       <div class="actions">
-        <button id="btn-continue" class="btn primary add-rotating-gradients">Continue (Player Two)</button>
+        <button id="btn-continue" class="btn primary add-rotating-gradient">Continue (Player Two)</button>
       </div>
     </section>
 
@@ -162,42 +162,42 @@
       <h2>Player Two&nbsp; - pick your poisons</h2>
       <form id="user2-form"></form>
       <!-- Same as above: spill toggle + name live outside the form. -->
-      <fieldset class="spill-row">
+      <fieldset class="row row--spill">
         <legend>Secrets</legend>
         <label>
           <input id="user2-spill" type="checkbox">
-          <span class="spill-flame">🔥</span>
+          <span class="row__icon">🔥</span>
           <span data-state="off">Sealed</span>
           <span data-state="on">Spilled</span>
         </label>
-        <span class="spill-desc">
+        <span class="row__desc">
           <span data-state="off">Your <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> picks only get revealed if your partner picked them too.</span>
           <span data-state="on">Every <span class="badge curious spilled">Curious to try</span> and <span class="badge yeah">❤️‍🔥 FUCK YEAH!</span> pick you ticked gets revealed - even the ones your partner didn't pick!</span>
         </span>
       </fieldset>
       <!-- Nuclear option: same as Player One's. -->
-      <fieldset class="nuclear-row">
+      <fieldset class="row row--nuclear add-rotating-gradient add-rotating-gradient--nuclear">
         <legend><span>Nuclear option</span></legend>
         <label>
           <input id="user2-nuclear" type="checkbox">
-          <span class="nuclear-icon">☢️</span>
+          <span class="row__icon">☢️</span>
           <span data-state="off">Safe</span>
           <span data-state="on">Armed</span>
         </label>
-        <span class="nuclear-desc">
+        <span class="row__desc">
           <span data-state="off">It's off. You're safe. For now.</span>
           <span data-state="on">Everything you checked gets revealed. Flagged or not!</span>
         </span>
       </fieldset>
       <!-- Honor gate: same as Player One's. -->
-      <fieldset class="honor-row">
+      <fieldset class="row row--honor">
         <legend>Honor system *</legend>
         <label>
           <input id="user2-honor" class="honor" type="checkbox">
-          <span class="honor-pact">🤝</span>
+          <span class="row__icon">🤝</span>
           This list is the real me
         </label>
-        <div class="honor-desc">The box is the handshake. Check it to continue.</div>
+        <div class="row__desc">The box is the handshake. Check it to continue.</div>
       </fieldset>
       <div class="waiting-line">Waiting for the handshake<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></div>
       <!-- Same as above: name input lives outside the form so Enter can't
@@ -208,7 +208,7 @@
                placeholder="Player Two" autocomplete="off">
       </div>
       <div class="actions">
-        <button type="submit" form="user2-form" class="btn primary add-rotating-gradients">See what we've got</button>
+        <button type="submit" form="user2-form" class="btn primary add-rotating-gradient">See what we've got</button>
       </div>
     </section>
 
@@ -225,7 +225,7 @@
         <span class="challenge-text"></span>
       </div>
       <div class="actions">
-        <button id="btn-challenge" class="btn add-rotating-gradients">🎲 Pick a challenge</button>
+        <button id="btn-challenge" class="btn add-rotating-gradient">🎲 Pick a challenge</button>
         <button id="btn-restart" class="btn">Start over</button>
       </div>
     </section>
@@ -258,7 +258,7 @@
     <div>Install it to your homescreen. Plays offline, no Wi-Fi needed.</div>
     <div>
       <label for="why" class="why-label">
-        <input type="checkbox" name="why" id="why"> Why I made this?
+        <input type="checkbox" name="why" id="why" class="sr-only"> Why I made this?
       </label>
       <div class="why-text">
         <p>Talking about what you actually want in bed is hard. Even in a long relationship. People are shy, don't know how to start, don't know how their partner will react - and where you come from, sex might be something you don't talk about - or even let yourself think about. So nothing gets said. And the silence tends to last for years ...</p>

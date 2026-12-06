@@ -212,6 +212,10 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.5.1
+- small CSS refactor
+- NEW - added rotating gradient to the "Nuclear option"
+
 ### 1.5.0
 - NEW - added "Nuclear option" - reveals everything
 

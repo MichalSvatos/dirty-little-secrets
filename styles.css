@@ -116,26 +116,36 @@ body {
   display: none;
 }
 
+/* Visually hidden but focusable — keyboard users can Tab to the control
+   and toggle it with Space; the visible label shows the state. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @property --angle-gradient {
 	syntax: "<angle>";
 	initial-value: 0deg;
 	inherits: false;
 }
 
-.add-rotating-gradients {
-  position: relative;
-  box-shadow: inset 0 0 4px 1px var(--glow-side);
-}
-
-.add-rotating-gradients::before,
-.add-rotating-gradients::after {
-  pointer-events: none;
-  content: "";
-  position: absolute;
-  inset: -2px;
-  background-image:  conic-gradient(
-    from var(--angle-gradient),
-    var(--rainbow-green)   0%,    /* green */
+/* Utility: rotating conic-gradient ring + halo behind the element
+   (the element's own background must be opaque — it covers the plate's
+   center). Base = rainbow; the `--nuclear` modifier overrides the
+   --rg-* vars only. Mechanism shared: @property --angle-gradient and
+   @keyframes gradientRotation below. */
+.add-rotating-gradient {
+  --rg-rim: var(--glow-side);
+  --rg-inset-outer: -5px;
+  --rg-inset-inner: -3px;
+  --rg-stops: var(--rainbow-green)   0%,    /* green */
     hsl(280 100% 60%)   4%,    /* violet */
     hsl(40 100% 55%)    8%,    /* orange */
     hsl(190 100% 45%)   16%,   /* cyan */
@@ -146,28 +156,41 @@ body {
     hsl(315 100% 55%)   61%,   /* magenta */
     hsl(15 100% 55%)    75%,   /* red */
     hsl(170 100% 40%)   84%,   /* teal */
-    var(--rainbow-green)    96%    /* green — matches 0%, seamless */
-  );
+    var(--rainbow-green)    96%;   /* green — matches 0%, seamless */
+  position: relative;
+  box-shadow: inset 0 0 4px 1px var(--rg-rim);
+}
+
+.add-rotating-gradient::before,
+.add-rotating-gradient::after {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  /* Gradient built HERE, not stored in a var: var() inside a custom
+     property resolves on the element that declares it, and
+     --angle-gradient only animates on these pseudos. --rg-stops is a
+     var-free token list, so it inherits safely. */
+  background-image: conic-gradient(from var(--angle-gradient), var(--rg-stops));
   z-index: -1;
   opacity: 1;
   transition: opacity 1250ms ease-in-out;
 }
 
-.add-rotating-gradients::before {
+.add-rotating-gradient::before {
+  inset: var(--rg-inset-outer);
   filter: blur(10px);
-  inset: -5px;
   animation: gradientRotation 5s linear infinite;
 }
 
-.add-rotating-gradients::after {
+.add-rotating-gradient::after {
+  inset: var(--rg-inset-inner);
   filter: blur(2px);
   animation: gradientRotation 3s linear infinite;
   border-radius: .5rem;
-  inset: -3px;
   transition: filter 200ms ease-in-out;
 }
 
-.add-rotating-gradients:hover::after {
+.add-rotating-gradient:hover::after {
   filter: blur(0px);
 }
 
@@ -180,25 +203,14 @@ body {
 	}
 }
 
-
-
-/* Nuclear variant of .add-rotating-gradients — same mechanism,
-   radioactive palette. Reuses the existing @property --angle-gradient
-   and @keyframes gradientRotation (not duplicated here). */
-.add-rotating-gradients-nuclear {
-  position: relative;
-  box-shadow: inset 0 0 4px 1px hsl(95 100% 55% / .35);
-}
-
-.add-rotating-gradients-nuclear::before,
-.add-rotating-gradients-nuclear::after {
-  pointer-events: none;
-  content: "";
-  position: absolute;
-  inset: -2px;
-  background-image: conic-gradient(
-      from var(--angle-gradient),
-    hsl(84 100% 58%)   0%,    /* yellow-green — seam */
+/* Nuclear modifier — radioactive palette, asymmetric insets (glow
+   biased upward). Element needs BOTH the base class and this one.
+   Not used in the HTML yet. */
+.add-rotating-gradient--nuclear {
+  --rg-rim: hsl(95 100% 55% / .35);
+  --rg-inset-outer: -8px -1px -1px -1px;
+  --rg-inset-inner: -11px -1px -1px -1px;
+  --rg-stops: hsl(84 100% 58%)   0%,    /* yellow-green — seam */
     hsl(150 90% 32%)    4%,   /* deep teal-green (dark) */
     hsl(55 100% 55%)    8%,   /* acid yellow (bright) */
     hsl(120 100% 28%)  16%,   /* dark forest (dark) */
@@ -209,29 +221,7 @@ body {
     hsl(120 100% 30%)  61%,   /* deep green (dark) */
     hsl(55 100% 58%)   75%,   /* acid yellow (bright) */
     hsl(140 100% 45%)  84%,   /* emerald */
-    hsl(84 100% 58%)   96%    /* matches 0% — seamless */
-  );
-  z-index: -1;
-  opacity: 1;
-  transition: opacity 1250ms ease-in-out;
-}
-
-.add-rotating-gradients-nuclear::before {
-  filter: blur(10px);
-  inset: -8px -1px -1px -1px;
-  animation: gradientRotation 5s linear infinite;
-}
-
-.add-rotating-gradients-nuclear::after {
-  filter: blur(2px);
-  animation: gradientRotation 3s linear infinite;
-  border-radius: .5rem;
-  inset: -11px -1px -1px -1px;
-  transition: filter 200ms ease-in-out;
-}
-
-.add-rotating-gradients-nuclear:hover::after {
-  filter: blur(0px);
+    hsl(84 100% 58%)   96%;   /* matches 0% — seamless */
 }
 
 
@@ -300,12 +290,11 @@ h1 {
 }
 
 .tagline {
-  margin: 0 0 1.5rem;
+  margin: 0 0 2rem;
   color: var(--curious);
   text-align: center;
   font-weight: 700;
   padding-bottom: 2rem;
-  margin-bottom: 2rem;
   position: relative
 }
 
@@ -409,9 +398,6 @@ legend {
    stay in the DOM: hiding is display-only, so picks survive unchecking
    and form.reset() re-locks for free. The gate row's look is yours. */
 .dare {
-  /* TODO: Refactor - labels code is duplicated ... */
-  cursor: pointer;
-  font-size: .9rem;
   display: inline-flex;
   align-items: center;
   gap: .5rem;
@@ -434,10 +420,6 @@ legend {
 
 .dare:hover {
   color: var(--white);
-}
-
-.dare:has(.dare-toggle:checked) {
-
 }
 
 .dare .dare-revealed { display: none; }
@@ -488,18 +470,6 @@ legend {
 
 .dare-group:has(.dare-toggle:checked) legend::before {
   display: none;
-}
-
-.dare-group .dare-toggle {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .dare-reveal {
@@ -576,22 +546,29 @@ legend {
   outline-offset: 1px;
 }
 
-/* "Secrets" spill toggle (SEALED / SPILLED) — outside the form, like the name input */
-.spill-row {
+/* Toggle rows — BEM block shared by the three per-player fieldsets
+   (Secrets / Nuclear option / Honor system). `row` is the base (box,
+   label, checkbox, icon, state words, description); the `row--*`
+   modifiers carry per-row colors, checked states and effects, themed
+   through the --row-* variables. Display logic is CSS-only via :has;
+   app.js only knows the input IDs, never these classes. */
+.row {
+  --row-border: var(--curious-bg);
+  --row-hover: var(--curious);
+  --row-accent: var(--curious);
   margin: 2rem 0 0 0;
   padding: .75rem 1rem;
   border-radius: .5rem;
-  border: 1px solid var(--curious-bg);
+  border: 1px solid var(--row-border);
   position: relative;
-  overflow: hidden;
   transition: border-color var(--transition-timing) ease-in-out;
 }
 
-.spill-row:hover {
-  border-color: var(--curious);
+.row:hover {
+  border-color: var(--row-hover);
 }
 
-.spill-row label {
+.row label {
   display: inline-flex;
   align-items: center;
   gap: .5rem;
@@ -604,11 +581,12 @@ legend {
   text-transform: uppercase;
 }
 
-.spill-row label:hover {
+.row label:hover {
   color: var(--white);
 }
 
-.spill-row label::after {
+/* Invisible full-row click target. */
+.row label::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -616,23 +594,59 @@ legend {
   z-index: 5;
 }
 
-.spill-row input[type="checkbox"] {
-  accent-color: var(--curious);
+.row input[type="checkbox"] {
+  accent-color: var(--row-accent);
   width: 1.125rem;
   height: 1.15rem;
   flex-shrink: 0;
   appearance: none;
 }
 
-.spill-row .spill-flame {
+/* The emoji beside the checkbox — desaturated until checked. */
+.row__icon {
   filter: saturate(0) brightness(.9) invert(.2);
   font-size: 1.125rem;
-  transition: filter 100ms ease-in-out, text-shadow var(--transition-timing) ease-in-out;
   text-shadow: none;
   position: absolute;
+  transition: filter 100ms ease-in-out, text-shadow var(--transition-timing) ease-in-out;
 }
 
-.spill-row input[type="checkbox"]:checked + .spill-flame {
+/* State words (SEALED/SPILLED, SAFE/ARMED): hidden by default, swapped
+   by :has. Rows without state spans simply never match. */
+.row span[data-state="on"],
+.row span[data-state="off"] {
+  display: none;
+  text-wrap-style: pretty;
+}
+
+.row:has(input[type="checkbox"]:not(:checked)) span[data-state="off"] {
+  display: inline-block;
+}
+
+.row:has(input[type="checkbox"]:checked) span[data-state="on"] {
+  display: inline-block;
+}
+
+.row:has(input[type="checkbox"]:checked) label span[data-state="on"] {
+  color: var(--curious);
+}
+
+.row__desc {
+  display: block;
+  color: var(--muted);
+  margin-top: .25rem;
+  z-index: 1;
+  position: relative;
+}
+
+/* ------------------------------------------------------------
+   row--spill — "Secrets" toggle (SEALED / SPILLED)
+   ------------------------------------------------------------ */
+.row--spill {
+  overflow: hidden;
+}
+
+.row--spill input[type="checkbox"]:checked + .row__icon {
   filter: none;
   text-shadow: 0 0 3px var(--curious), 0 -5px 10px var(--curious), 0 -5px 15px var(--fire-glow);
   animation: spillFlameGlow 550ms infinite alternate;
@@ -648,24 +662,6 @@ legend {
   }
 }
 
-.spill-row span[data-state="on"],
-.spill-row span[data-state="off"] {
-  display: none;
-  text-wrap-style: pretty;
-}
-
-.spill-row:has(input[type="checkbox"]:not(:checked)) span[data-state="off"] {
-  display: inline-block;
-}
-
-.spill-row:has(input[type="checkbox"]:checked) span[data-state="on"] {
-  display: inline-block;
-}
-
-.spill-row:has(input[type="checkbox"]:checked) label span[data-state="on"]{
-  color: var(--curious);
-}
-
 @property --spill-alpha {
   syntax: "<percentage>";
   initial-value: 18%;
@@ -678,7 +674,7 @@ legend {
   inherits: false;
 }
 
-.spill-row:has(input[type="checkbox"]:checked) {
+.row--spill:has(input[type="checkbox"]:checked) {
   background: radial-gradient(100% 50% at 0% var(--spill-center, 50%), color-mix(in srgb, var(--curious) var(--spill-alpha, 18%), transparent), transparent);
   animation: spill-flicker 4.5s ease-in-out infinite;
 }
@@ -696,147 +692,56 @@ legend {
   88%      { --spill-alpha: 22%; --spill-center: 48%; }
 }
 
-.spill-row .spill-desc {
-  display: block;
-  color: var(--muted);
-  margin-top: .25rem;
-  z-index: 1;
-  position: relative;
-}
-
-.spill-row:has(input[type="checkbox"]:checked) .spill-desc {
+.row--spill:has(input[type="checkbox"]:checked) .row__desc {
   color: var(--white);
 }
 
-/* "Nuclear option" toggle (SAFE / ARMED) — reveals every pick, flagged or
-   not. Outside the form, like the spill toggle; mutually exclusive with
-   it (app.js). Mirrors .spill-row; baseline styling only. */
-.nuclear-row {
-  margin: 2rem 0 0 0;
-  padding: .75rem 1rem;
-  border-radius: .5rem;
-  border: 1px solid var(--fire-base);
-  position: relative;
-  transition: border-color var(--transition-timing) ease-in-out, background var(--transition-timing) ease-in-out, box-shadow var(--transition-timing) ease-in-out;
+/* ------------------------------------------------------------
+   row--nuclear — "Nuclear option" toggle (SAFE / ARMED) — reveals
+   every pick, flagged or not. Mutually exclusive with the spill
+   toggle (app.js). No overflow:hidden: the watermark and glow need
+   to breathe past the box.
+   ------------------------------------------------------------ */
+.row--nuclear {
+  --row-border: var(--fire-base);
+  --row-hover: var(--fire-glow);
+  --row-accent: var(--no-red);
+  transition: border-color var(--transition-timing) ease-in-out, box-shadow var(--transition-timing) ease-in-out;
+  box-shadow: none; /* override for rotating gradient */
 }
 
-.nuclear-row:hover {
-  border-color: var(--fire-glow);
+.row--nuclear::before,
+.row--nuclear::after {
+  /* override for rotating gradient */
+  display: none;
 }
 
-.nuclear-row legend {
+.row--nuclear legend {
   color: var(--fire-deep);
   transition: min-width 750ms ease-in-out;
   min-width: 1rem;
   position: relative;
 }
 
-.nuclear-row legend > span {
+.row--nuclear legend > span {
   left: 0;
   translate: 0 0;
 }
 
-.nuclear-row:hover legend {
+.row--nuclear:hover legend {
   color: var(--fire-ember);
   text-shadow: 0 0 15px var(--fire-glow), 0 0 2px var(--fire-mid);
 }
 
-.nuclear-row label {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  font-size: .9rem;
-  font-weight: 600;
-  cursor: pointer;
-  color: var(--muted);
-  z-index: 1;
-  text-transform: uppercase;
-}
-
-.nuclear-row label:hover {
-  color: var(--white);
-}
-
-.nuclear-row label::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: transparent;
-  z-index: 5;
-}
-
-.nuclear-row input[type="checkbox"] {
-  accent-color: var(--no-red);
-  width: 1.125rem;
-  height: 1.15rem;
-  flex-shrink: 0;
-  appearance: none;
-}
-
-.nuclear-row .nuclear-icon {
-  filter: saturate(0) brightness(.9) invert(.2);
-  font-size: 1.125rem;
-  text-shadow: none;
-  position: absolute;
+.row--nuclear .row__icon {
   rotate: 0deg;
-  transition: rotate 750ms ease-in-out;
+  transition: filter 100ms ease-in-out, text-shadow var(--transition-timing) ease-in-out, rotate 750ms ease-in-out;
 }
 
-.nuclear-row input[type="checkbox"]:checked + .nuclear-icon {
+.row--nuclear input[type="checkbox"]:checked + .row__icon {
   filter: none;
   animation: nuclear-pulse 1s ease-in-out infinite;
   rotate: 360deg;
-}
-
-.nuclear-row span[data-state="on"],
-.nuclear-row span[data-state="off"] {
-  display: none;
-  text-wrap-style: pretty;
-}
-
-.nuclear-row:has(input[type="checkbox"]:not(:checked)) span[data-state="off"] {
-  display: inline-block;
-}
-
-.nuclear-row:has(input[type="checkbox"]:checked) span[data-state="on"] {
-  display: inline-block;
-}
-
-.nuclear-row:has(input[type="checkbox"]:checked) label span[data-state="on"] {
-  color: var(--curious);
-}
-
-.nuclear-row:has(input[type="checkbox"]:checked) {
-  border-color: var(--fire-core);
-  --_radiation: rgba(250, 115, 21, 10%);
-  --_radiationbg: #281000;
-  /*background: repeating-radial-gradient(circle at 1.575rem 2.075rem, transparent 0px, transparent 14px, var(--_radiation) 14px, var(--_radiation) 15px);*/
-  box-shadow: inset 0 0 40px -5px var(--fire-glow), 0 0 40px -5px var(--fire-glow);
-  /* background-image: repeating-radial-gradient(circle at 1.6rem 2.1rem, transparent 0, var(--bg) 24px), repeating-linear-gradient(#000000, #000000); */
-  background: radial-gradient(circle farthest-side at 0% 50%, var(--_radiationbg) 23.5%, #0000 0) 10.5px 15px, radial-gradient(circle farthest-side at 0% 50%, var(--_radiation) 24%, #0000 0) 9.5px 15px, linear-gradient(var(--_radiationbg) 14%, #0000 0, #0000 85%, var(--_radiationbg) 0) 0 0, linear-gradient(150deg, var(--_radiationbg) 24%, var(--_radiation) 0, var(--_radiation) 26%, #0000 0, #0000 74%, var(--_radiation) 0, var(--_radiation) 76%, var(--_radiationbg) 0) 0 0, linear-gradient(30deg, var(--_radiationbg) 24%, var(--_radiation) 0, var(--_radiation) 26%, #0000 0, #0000 74%, var(--_radiation) 0, var(--_radiation) 76%, var(--_radiationbg) 0) 0 0, linear-gradient(90deg, var(--_radiation) 2%, var(--_radiationbg) 0, var(--_radiationbg) 98%, var(--_radiation) 0%) 0 0 var(--_radiationbg);
-  background-size: 20px 30px;
-  animation: nuclear-pulse-fieldset 3s ease-in-out infinite;
-}
-
-.nuclear-row .nuclear-desc {
-  display: block;
-  color: var(--muted);
-  margin-top: .25rem;
-  z-index: 1;
-  position: relative;
-}
-
-.nuclear-row:has(input[type="checkbox"]:checked) .nuclear-desc {
-  color: var(--white);
-  font-family: monospace;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  text-shadow: 0px 3px 4px black;
-  line-height: 1.8;
-}
-
-.nuclear-row:has(input[type="checkbox"]:checked) .radiation-symbol {
-  opacity: .05;
 }
 
 @keyframes nuclear-pulse {
@@ -857,7 +762,19 @@ legend {
   }
 }
 
-.nuclear-row:has(input[type="checkbox"]:checked) legend {
+.row--nuclear:has(input[type="checkbox"]:checked) {
+  border-color: var(--fire-core);
+  box-shadow: inset 0 0 40px -5px var(--fire-glow), 0 0 40px -5px var(--fire-glow);
+  background: #281000;
+  animation: nuclear-pulse-fieldset 3s ease-in-out infinite;
+}
+
+.row--nuclear:has(input[type="checkbox"]:checked)::before,
+.row--nuclear:has(input[type="checkbox"]:checked)::after {
+  display: block;
+}
+
+.row--nuclear:has(input[type="checkbox"]:checked) legend {
   color: var(--fire-ember);
   border-radius: var(--border-radius-400);
   outline: 1px solid var(--fire-core);
@@ -867,6 +784,60 @@ legend {
   background-image: repeating-linear-gradient(45deg, rgb(255 127 0 / 7%) 0px, rgb(255 127 0 / 7%) 4px, transparent 4px, transparent 16px);
 }
 
+.row--nuclear:has(input[type="checkbox"]:checked) .row__desc {
+  color: var(--white);
+  font-family: monospace;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0px 3px 4px black;
+  line-height: 1.8;
+}
+
+.row--nuclear:has(input[type="checkbox"]:checked) .radiation-symbol {
+  opacity: .05;
+}
+
+/* ------------------------------------------------------------
+   row--honor — "Honor system" gate. CSS-only gate: the screen-level
+   :has(.honor:not(:checked)) rules (further down) block the form
+   until this is ticked.
+   ------------------------------------------------------------ */
+.row--honor {
+  --row-border: var(--honor-border);
+  --row-hover: var(--honor-glow);
+  --row-accent: var(--curious);
+  overflow: hidden;
+}
+
+.row--honor legend {
+  color: var(--honor);
+}
+
+.row--honor .row__icon {
+  filter: saturate(0) brightness(.9);
+}
+
+.row--honor input[type="checkbox"]:checked + .row__icon {
+  filter: none;
+  text-shadow: 0 0 3px #022502, 0 0px 10px var(--honor-glow), 0 0px 15px var(--curious);
+}
+
+.row--honor label:has(input[type="checkbox"]:checked) {
+  color: var(--honor-glow);
+}
+
+.row--honor .row__desc {
+  margin-top: 0;
+}
+
+.row--honor:has(input[type="checkbox"]:checked) {
+  background: radial-gradient(100% 50% at 0% 50%, color-mix(in srgb, var(--honor-glow) 18%, transparent), transparent);
+}
+
+.row--honor:has(input[type="checkbox"]:checked) .row__desc {
+  color: var(--white);
+}
+
 .radiation-symbol {
 	width: 4rem;
 	height: 4rem;
@@ -874,7 +845,6 @@ legend {
 	background: conic-gradient(white 17%, black 0 33%,
 		white 0 50%, black 0 67%,
 		white 0 83%, black 0);
-	position: relative;
   transform: rotate(30deg);
   position: absolute;
   right: 1rem;
@@ -1043,9 +1013,7 @@ label.pref input:checked ~ .sparkles::after {
 }
 
 /* "Curious to try" — revealed after the preference is checked */
-label.yeah,
-label.curious,
-label.no {
+label.flag {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1076,9 +1044,7 @@ label.no {
   }
 }
 
-label.yeah.not-selected::after,
-label.curious.not-selected::after,
-label.no.not-selected::after {
+label.flag.not-selected::after {
   content: "+";
   font-size: 1.5rem;
   line-height: 1;
@@ -1087,9 +1053,7 @@ label.no.not-selected::after {
   left: 1px;
 }
 
-label.yeah::before,
-label.curious::before,
-label.no::before {
+label.flag::before {
   font-size: 1.2rem;
   line-height: 1;
 }
@@ -1116,9 +1080,7 @@ label.not-selected:hover::before {
   opacity: 1;
 }
 
-label.yeah.is-selected,
-label.curious.is-selected,
-label.no.is-selected  {
+label.flag.is-selected {
   position: absolute;
   right: 0;
   top: -5px;
@@ -1129,15 +1091,11 @@ label.no.is-selected  {
   border-radius: var(--border-radius-800);
 }
 
-label.yeah.is-selected span,
-label.curious.is-selected span,
-label.no.is-selected span {
+label.flag.is-selected span {
   display: none;
 }
 
-label.yeah.is-selected input[type="checkbox"],
-label.curious.is-selected input[type="checkbox"],
-label.no.is-selected input[type="checkbox"] {
+label.flag.is-selected input[type="checkbox"] {
   display: none;
 }
 
@@ -1180,23 +1138,9 @@ label.no:hover {
   background-color: var(--no-bg);
 }
 
-label.yeah input[type="checkbox"],
-label.curious input[type="checkbox"],
-label.no input[type="checkbox"] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.yeah.hidden,
-.curious.hidden,
-.no.hidden {
+/* .flag.hidden must win over label.flag's display:flex (same fight as
+   .gate.hidden further down). */
+.flag.hidden {
   display: none;
 }
 
@@ -1308,7 +1252,6 @@ label.no input[type="checkbox"] {
   text-wrap-style: balance;
   text-align: center;
   padding: 1rem;
-  margin-top: 3rem;
   border: 1px solid var(--fire-deep);
   border-radius: var(--border-radius-800);
   background: var(--fire-edge);
@@ -1475,47 +1418,6 @@ label.no input[type="checkbox"] {
   to { background-position: 0 -5em; }
 }
 
-/* ----------------------------------------------
- * Generated by Animista on 2026-11-29 19:41:33
- * Licensed under FreeBSD License.
- * See http://animista.net/license for more info.
- * w: http://animista.net, t: @cssanimista
- * ---------------------------------------------- */
-
-/**
- * ----------------------------------------
- * animation pulsate-fwd
- * ----------------------------------------
- */
-@-webkit-keyframes pulsate-fwd {
-  0% {
-    -webkit-transform: scale(1);
-            transform: scale(1);
-  }
-  50% {
-    -webkit-transform: scale(1.1) scaleX(.95);
-            transform: scale(1.1) scaleX(.95);
-  }
-  100% {
-    -webkit-transform: scale(1);
-            transform: scale(1);
-  }
-}
-@keyframes pulsate-fwd {
-  0% {
-    -webkit-transform: scale(1);
-            transform: scale(1);
-  }
-  50% {
-    -webkit-transform: scale(1.1) scaleX(.95);
-            transform: scale(1.1) scaleX(.95);
-  }
-  100% {
-    -webkit-transform: scale(1);
-            transform: scale(1);
-  }
-}
-
 .match:not(.match--yeah):has(.yeah.player1) {
   background: linear-gradient(90deg, var(--fire-edge) 0%, var(--card) 45%);
 }
@@ -1635,16 +1537,9 @@ label.no input[type="checkbox"] {
   }
 }
 
-.match--both-chose:hover .match-head .badge span:not(.arrow),
-.match--both-chose:active .match-head .badge span:not(.arrow),
-.match--complementary:hover .match-head .badge span:not(.arrow),
-.match--complementary:active .match-head .badge span:not(.arrow),
-.match--give-take:hover .match-head .badge span:not(.arrow),
-.match--give-take:active .match-head .badge span:not(.arrow),
-.match--spill:hover .match-head .badge.refused span:not(.arrow),
-.match--spill:active .match-head .badge.refused span:not(.arrow),
-.match--no:hover .match-head .badge.no span:not(.arrow),
-.match--no:active .match-head .badge.no span:not(.arrow) {
+:is(.match--both-chose, .match--complementary, .match--give-take):is(:hover, :active) .match-head .badge span:not(.arrow),
+.match--spill:is(:hover, :active) .match-head .badge.refused span:not(.arrow),
+.match--no:is(:hover, :active) .match-head .badge.no span:not(.arrow) {
   @media (max-width: 767px) {
     display: block;
     position: absolute;
@@ -1737,20 +1632,6 @@ label.no input[type="checkbox"] {
 .why-label:hover {
   color: var(--white);
   text-decoration: none;
-}
-
-/* Visually hidden but focusable — keyboard users can Tab to the
-   checkbox and toggle it with Space; the label shows the ring. */
-.why-label input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .why-label:has(input:focus-visible) {
@@ -1945,8 +1826,10 @@ label.no input[type="checkbox"] {
   .position,
   .pulse,
   .particle,
-  .spill-row:has(input[type="checkbox"]:checked),
-  .spill-row input[type="checkbox"]:checked + .spill-flame,
+  .row--spill:has(input[type="checkbox"]:checked),
+  .row--spill input[type="checkbox"]:checked + .row__icon,
+  .row--nuclear:has(input[type="checkbox"]:checked),
+  .row--nuclear input[type="checkbox"]:checked + .row__icon,
   .waiting-line .dot,
   label.pref input:checked ~ .sparkles {
     animation: none;
@@ -2041,82 +1924,6 @@ label.no input[type="checkbox"] {
   30% { opacity: 1; }
 }
 
-.honor-row {
-  margin: 2rem 0 0 0;
-  padding: .75rem 1rem;
-  border-radius: .5rem;
-  border: 1px solid var(--honor-border);
-  position: relative;
-  overflow: hidden;
-  transition: border-color var(--transition-timing) ease-in-out;
-}
-
-.honor-row:hover {
-  border-color: var(--honor-glow);
-}
-
-.honor-row legend {
-  color: var(--honor);
-}
-
-.honor-row label {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  color: var(--muted);
-  z-index: 1;
-  transition: color 200ms ease-in-out;
-  text-transform: uppercase;
-}
-
-.honor-row label:hover {
-  color: var(--white);
-}
-
-.honor-row label::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-color: transparent;
-  z-index: 5;
-}
-
-.honor-row input[type="checkbox"] {
-  accent-color: var(--curious);
-  width: 1.125rem;
-  height: 1.15rem;
-  flex-shrink: 0;
-  appearance: none;
-}
-
-.honor-row .honor-pact {
-  filter: saturate(0) brightness(.9);
-  font-size: 1.125rem;
-  transition: filter 100ms ease-in-out, text-shadow var(--transition-timing) ease-in-out;
-  text-shadow: none;
-  position: absolute;
-}
-
-.honor-row:has(input[type="checkbox"]:checked) {
-  background: radial-gradient(100% 50% at 0% 50%, color-mix(in srgb, var(--honor-glow) 18%, transparent), transparent);
-}
-
-.honor-row input[type="checkbox"]:checked + .honor-pact {
-  filter: none;
-  text-shadow: 0 0 3px #022502, 0 0px 10px var(--honor-glow), 0 0px 15px var(--curious);
-}
-
-.honor-row label:has(input[type="checkbox"]:checked) {
-  color: var(--honor-glow);
-}
-
-.honor-desc {
-  color: var(--muted);
-}
-
-.honor-row label:has(input[type="checkbox"]:checked) + .honor-desc {
-  color: var(--white);
-}
+/* Honor row styling lives in the `row` block above (row--honor).
+   The .honor screen-gate rules further up are screen-level logic and
+   stay here. */
