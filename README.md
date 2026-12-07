@@ -212,6 +212,9 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.5.5
+- FIX - PWA update banner position + visuals
+
 ### 1.5.4
 - NEW - PWA update banner
 - TWEAK - no-repeat challenge draws

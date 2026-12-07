@@ -1994,13 +1994,13 @@ label.no:hover {
    stay here. */
 
 /* "New version available" toast — a new service-worker shell installed
-   and is waiting for a reload. Fixed to the bottom center, above the
+   and is waiting for a reload. Fixed to the top center, above the
    content but below the content gate (z-index 10). Baseline only: the
    visual treatment is up to the usual polish pass. */
 .sw-update {
   position: fixed;
   left: 50%;
-  top: 1rem;
+  top: 2rem;
   transform: translateX(-50%);
   z-index: 9;
   display: flex;
@@ -2012,7 +2012,13 @@ label.no:hover {
   border-radius: var(--border-radius-400);
   box-shadow: 0 8px 24px rgb(0 0 0 / .5);
   width: auto;
+  min-width: 17rem;
+  justify-content: space-between;
 }
+
+/* .hidden must win over the flex layout above (same fight as
+   .gate.hidden / .flag.hidden). */
+.sw-update.hidden { display: none; }
 
 .sw-update__text {
   font-size: .8rem;
