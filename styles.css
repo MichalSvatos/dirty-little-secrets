@@ -154,9 +154,12 @@ legend:focus {
   outline: none;
 }
 
-/* Section-jump hint under the form heading. Baseline values -
-   polish pending. */
+/* Section-jump hint. Baseline values - polish pending.
+   Off by default: keys 1–5 only jump somewhere on the two form
+   screens, so the :has() gate below is the only thing that shows
+   it. */
 .jump-hint {
+  display: none;
   text-align: center;
   font-size: 0.8rem;
   color: var(--muted);
@@ -184,12 +187,19 @@ legend:focus {
   font-family: inherit;
 }
 
-/* Touch-primary devices have no keyboard to hint at. pointer:coarse
-   tests the primary input method (not the screen size), so a
-   touchscreen laptop with a mouse keeps the hint. */
-@media (pointer: coarse) {
-  .jump-hint {
-    display: none;
+/* Show the hint only where it makes sense: a form screen visible
+   (keys 1–5 do nothing on the waiting/results screens) on a
+   fine-pointer device (touch-primary has no keyboard to hint at;
+   pointer:fine tests the primary input method, not the screen
+   size, so a touchscreen laptop with a mouse keeps the hint).
+   Flat :has() per screen - no nesting. No-:has browsers simply
+   never see the hint. */
+@media (pointer: fine) {
+  @supports selector(:has(*)) {
+    body:has(#screen-user1:not(.hidden)) .jump-hint,
+    body:has(#screen-user2:not(.hidden)) .jump-hint {
+      display: block;
+    }
   }
 }
 

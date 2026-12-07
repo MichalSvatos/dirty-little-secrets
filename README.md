@@ -197,13 +197,13 @@ partner actually made.
 
 Ideas, in no particular order, no promises:
 
-- **Code cleanup** - CSS (reusable components, more variables), HTML
+- [x] **Code cleanup** - CSS (reusable components, more variables), HTML
   (the `user1` / `user2` screens duplicate each other's markup), JS
   (separate config file).
-- **Multi-language support.**
-- **Useful links** - curated resources (sexual health, consent, LGBTQ+
+- [ ] **Multi-language support.**
+- [ ] **Useful links** - curated resources (sexual health, consent, LGBTQ+
   safe spaces) somewhere around the footer.
-- **Link sharing** - send a link to your partner instead of passing the
+- [ ] **Link sharing** - send a link to your partner instead of passing the
   device; the picks would be hashed into the URL so the encoded result
   isn't readable at a glance.
 
@@ -211,6 +211,11 @@ Ideas, in no particular order, no promises:
 
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
+
+### 1.5.6
+- UPDATE - player screens rendered from a single JS template
+- FIX - doubled jump hint on user2 + missing radiation symbol
+- TWEAK - jump hint only on the form screens
 
 ### 1.5.5
 - FIX - PWA update banner position + visuals

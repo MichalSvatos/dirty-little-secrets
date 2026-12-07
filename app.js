@@ -233,6 +233,75 @@ function escapeHtml(s) {
   ));
 }
 
+/* One template for both player screens - the two differ only in the
+   player number (ids, heading, placeholder, submit label). All copy
+   comes from strings.json; the badge spans inside the spill
+   descriptions are UI chrome, so they're built here and slotted in as
+   {curious}/{yeah} placeholders - translators only reorder tokens.
+   The spill / nuclear / honor rows live OUTSIDE the form on purpose:
+   they're per-player flags, not preferences, so the form's submit/
+   reset must not treat them as one. The name input stays outside the
+   form too: pressing Enter in a text input only submits its own form,
+   so the name can't trigger an early submit. */
+function renderPlayerScreen(sectionId, player) {
+  const n = String(player);
+  const which = player === 1 ? 'one' : 'two';
+  const name = t('player.name.' + which);
+  const curious =
+    '<span class="badge curious spilled">' + t('form.flag.curious') + '</span>';
+  const yeah =
+    '<span class="badge yeah">❤️‍🔥 ' + t('form.flag.yeah') + '</span>';
+  document.getElementById(sectionId).innerHTML = `
+    <h2 tabindex="-1">${t('form.heading', { name })}</h2>
+    <form id="user${n}-form"></form>
+    <fieldset class="row row--spill">
+      <legend>${t('form.spill.legend')}</legend>
+      <label>
+        <input id="user${n}-spill" type="checkbox">
+        <span class="row__icon">🔥</span>
+        <span data-state="off">${t('form.spill.off')}</span>
+        <span data-state="on">${t('form.spill.on')}</span>
+      </label>
+      <span class="row__desc">
+        <span data-state="off">${t('form.spill.descOff', { curious, yeah })}</span>
+        <span data-state="on">${t('form.spill.descOn', { curious, yeah })}</span>
+      </span>
+    </fieldset>
+    <fieldset class="row row--nuclear add-rotating-gradient add-rotating-gradient--nuclear">
+      <div class="radiation-symbol"></div>
+      <legend><span>${t('form.nuclear.legend')}</span></legend>
+      <label>
+        <input id="user${n}-nuclear" type="checkbox">
+        <span class="row__icon">☢️</span>
+        <span data-state="off">${t('form.nuclear.off')}</span>
+        <span data-state="on">${t('form.nuclear.on')}</span>
+      </label>
+      <span class="row__desc">
+        <span data-state="off">${t('form.nuclear.descOff')}</span>
+        <span data-state="on">${t('form.nuclear.descOn')}</span>
+      </span>
+    </fieldset>
+    <fieldset class="row row--honor">
+      <legend>${t('form.honor.legend')}</legend>
+      <label>
+        <input id="user${n}-honor" class="honor" type="checkbox">
+        <span class="row__icon">🤝</span>
+        ${t('form.honor.label')}
+      </label>
+      <div class="row__desc">${t('form.honor.desc')}</div>
+    </fieldset>
+    <div class="waiting-line">${t('form.handshake')}<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></div>
+    <div class="name-row">
+      <label for="user${n}-name">${t('form.name.prompt')} <span class="optional">${t('form.name.optional')}</span></label>
+      <input id="user${n}-name" data-player-name type="text" maxlength="40"
+             placeholder="${name}" autocomplete="off">
+    </div>
+    <div class="actions">
+      <button type="submit" form="user${n}-form" class="btn primary add-rotating-gradient">${t('form.submit.' + which)}</button>
+    </div>
+  `;
+}
+
 /** Build the checkbox form from config, grouped by category. */
 function renderPreferenceForm(formId) {
   const form = document.getElementById(formId);
@@ -1227,6 +1296,8 @@ function init() {
       state.byId = byId;
       STRINGS = strings;
       state.dareGates = Array.isArray(config.dareGates) ? config.dareGates : [];
+      renderPlayerScreen('screen-user1', 1);
+      renderPlayerScreen('screen-user2', 2);
       renderPreferenceForm('user1-form');
       renderPreferenceForm('user2-form');
       wireUp();
