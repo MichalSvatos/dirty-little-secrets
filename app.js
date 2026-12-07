@@ -131,6 +131,26 @@ function pickT(key, params) {
   return interpolate(s, params);
 }
 
+/* Fisher-Yates: shuffle in place, return the array. */
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** Draw the next challenge: pop from the shuffled queue; when the queue
+ *  runs dry, re-shuffle the full pool and start a new cycle. Returns
+ *  { text, queue }; null on an empty pool. No draw repeats until every
+ *  row in the pool has been drawn once. */
+function drawChallenge(pool, queue) {
+  if (pool.length === 0) return null;
+  if (queue.length === 0) queue = shuffle([...pool]);
+  const text = queue.pop();
+  return { text, queue };
+}
+
 /* ------------------------------------------------------------
  * Config loading
  * ------------------------------------------------------------ */
@@ -994,6 +1014,11 @@ function renderResults(matches, user1, user2) {
 
     group.appendChild(li);
   }
+
+  // Draw order: a shuffled copy of the pool, so consecutive draws don't
+  // repeat a challenge until every row has been drawn; the click handler
+  // re-shuffles from the full pool when the queue runs dry.
+  state.challengeQueue = shuffle([...challengePool]);
 }
 
 /* ------------------------------------------------------------
@@ -1096,13 +1121,15 @@ function wireUp() {
     window.scrollTo(0, 0);
   });
 
-  // Results: random challenge from this round's rows.
+  // Results: a challenge from this round's rows, no repeats until every
+  // row has been drawn (see drawChallenge).
   document.getElementById('btn-challenge').addEventListener('click', () => {
     const pool = state.challengePool;
     if (pool.length === 0) return;
-    const text = pool[Math.floor(Math.random() * pool.length)];
+    const drawn = drawChallenge(pool, state.challengeQueue);
+    state.challengeQueue = drawn.queue;
     const card = document.getElementById('challenge-card');
-    card.querySelector('.challenge-text').textContent = text + t('challenge.suffix');
+    card.querySelector('.challenge-text').textContent = drawn.text + t('challenge.suffix');
     card.classList.remove('hidden');
   });
 
@@ -1127,7 +1154,38 @@ function wireUp() {
   });
 }
 
+/* PWA: register the service worker (the offline shell). No-op on file://
+   and in browsers without service-worker support. When a NEW version of
+   the shell installs while the old one still controls the page, offer the
+   reload instead of stranding installed users on the old shell. */
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  document.getElementById('sw-update-reload').addEventListener('click', () => {
+    window.location.reload();
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      const banner = document.getElementById('sw-update');
+      const show = () => banner.classList.remove('hidden');
+      // An update that installed during a PREVIOUS visit is still waiting:
+      // this page is old, offer the reload.
+      if (reg.waiting) show();
+      // An update installing NOW: this page is already controlled by the
+      // old worker, so "installed" means a new version is waiting.
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) show();
+        });
+      });
+    }).catch(() => {});
+  });
+}
+
 function init() {
+  // PWA: offline shell + "new version available" banner.
+  registerServiceWorker();
+
   // Footer year - set on boot so it never goes stale.
   document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -1206,5 +1264,5 @@ if (typeof document !== 'undefined') {
   init();
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { computeMatches, isComplementaryPair };
+  module.exports = { computeMatches, isComplementaryPair, shuffle, drawChallenge };
 }

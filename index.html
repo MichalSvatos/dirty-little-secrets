@@ -254,6 +254,13 @@
     </div>
   </div>
 
+  <!-- Update toast: a new service-worker version installed and is waiting
+       for a reload (see registerServiceWorker in app.js). -->
+  <div id="sw-update" class="sw-update hidden card" role="status">
+    <span class="sw-update__text">✨ New version available!</span>
+    <button id="sw-update-reload" class="btn sw-update__btn add-rotating-gradient" type="button">Reload</button>
+  </div>
+
   <footer class="footer">
     <div>© <span id="year"></span> <a href="https://svatos.dev" target="_blank" rel="noopener">Michal Svatos</a> | <a href="https://github.com/MichalSvatos/dirty-little-secrets" target="_blank" rel="noopener">Github</a> (<span id="version"><a href="https://github.com/MichalSvatos/dirty-little-secrets#changelog" target="_blank" rel="noopener">Changelog</a></span>)</div>
     <div>No accounts, no cookies, no trackers. Made with <span class="sld">💜</span></div>
@@ -271,14 +278,5 @@
   </footer>
 
   <script src="app.js"></script>
-  <!-- PWA: cache the shell for offline use. No-op on file:// and
-       browsers without service-worker support. -->
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
-      });
-    }
-  </script>
 </body>
 </html>

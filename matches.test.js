@@ -1,6 +1,6 @@
 /* Smoke test for the matching logic. Run: node matches.test.js */
 const assert = require('node:assert');
-const { computeMatches, isComplementaryPair } = require('./app.js');
+const { computeMatches, isComplementaryPair, shuffle, drawChallenge } = require('./app.js');
 
 const defs = [
   { id: 'massage_give',    label: 'I like giving a massage',    complements: ['massage_receive'] },
@@ -88,5 +88,37 @@ assert.deepStrictEqual(
   types(computeMatches(['selfc'], ['selfc'], new Map([['selfc', selfc]]))),
   ['standard']
 );
+
+// 10. shuffle is a permutation: same multiset, order may change, input
+//     untouched.
+{
+  const src = ['a', 'b', 'c', 'd', 'e'];
+  const out = shuffle(['a', 'b', 'c', 'd', 'e']);
+  assert.deepStrictEqual([...out].sort(), src, 'same elements, no loss or dupes');
+  assert.deepStrictEqual(src, ['a', 'b', 'c', 'd', 'e'], 'input array untouched');
+  // Empty + single-element edges.
+  assert.deepStrictEqual(shuffle([]), []);
+  assert.deepStrictEqual(shuffle(['x']), ['x']);
+}
+
+// 11. drawChallenge: one full pass draws every entry exactly once (no
+//     repeats), the next draw starts a fresh cycle from the full pool,
+//     and an empty pool yields null.
+{
+  const pool = ['a', 'b', 'c'];
+  let queue = [];
+  const firstPass = [];
+  for (let i = 0; i < pool.length; i++) {
+    const d = drawChallenge(pool, queue);
+    queue = d.queue;
+    firstPass.push(d.text);
+  }
+  assert.deepStrictEqual([...firstPass].sort(), pool, 'no repeats within one pass');
+  // Queue is now exhausted; the next draw re-shuffles the full pool.
+  const next = drawChallenge(pool, queue);
+  assert.ok(pool.includes(next.text), 'a new cycle draws from the full pool');
+  // Empty pool -> null.
+  assert.strictEqual(drawChallenge([], []), null, 'empty pool is null');
+}
 
 console.log('All matching tests passed.');

@@ -1992,3 +1992,36 @@ label.no:hover {
 /* Honor row styling lives in the `row` block above (row--honor).
    The .honor screen-gate rules further up are screen-level logic and
    stay here. */
+
+/* "New version available" toast — a new service-worker shell installed
+   and is waiting for a reload. Fixed to the bottom center, above the
+   content but below the content gate (z-index 10). Baseline only: the
+   visual treatment is up to the usual polish pass. */
+.sw-update {
+  position: fixed;
+  left: 50%;
+  top: 1rem;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem .75rem;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--border-radius-400);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .5);
+  width: auto;
+}
+
+.sw-update__text {
+  font-size: .8rem;
+  color: var(--ink);
+}
+
+/* Toast action, not a CTA: no min-width, tighter padding. */
+.sw-update__btn {
+  min-width: 0;
+  padding: .375rem .75rem;
+  font-size: .8rem;
+}
