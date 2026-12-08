@@ -212,6 +212,9 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.5.8
+- NEW - results as a printable black-&-white to-do list (Save as PDF)
+
 ### 1.5.7
 - UPDATE - all UI copy moved to strings.json (i18n-ready)
 

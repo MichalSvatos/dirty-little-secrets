@@ -710,6 +710,10 @@ function renderResults(matches, user1, user2) {
 
     challengeBtn.disabled = true;
     state.challengePool = [];
+    // Nothing to print: the list is withheld. Clear the sheet and hide
+    // the button so a stale list can't leak into a manual print.
+    document.getElementById('btn-print').classList.add('hidden');
+    document.getElementById('print-sheet').innerHTML = '';
     return;
   }
 
@@ -728,6 +732,9 @@ function renderResults(matches, user1, user2) {
     verdict.classList.remove('hidden');
     challengeBtn.disabled = true;
     state.challengePool = [];
+    // Nothing to tick off - same as the voided case above.
+    document.getElementById('btn-print').classList.add('hidden');
+    document.getElementById('print-sheet').innerHTML = '';
     return;
   }
 
@@ -1099,6 +1106,104 @@ function renderResults(matches, user1, user2) {
     group.appendChild(li);
   }
 
+  // Print sheet: the same rows as a black-and-white "to-do list" for
+  // window.print() -> "Save as PDF" (styles.css @media print flips the
+  // page to it). Only the normal path builds one - the voided/zero
+  // branches above cleared it, so a stale list can't leak into a
+  // manual print.
+  const sheet = document.getElementById('print-sheet');
+  document.getElementById('btn-print').classList.remove('hidden');
+  sheet.innerHTML = '';
+  const psTitle = document.createElement('h2');
+  psTitle.className = 'ps-title';
+  // Brand - deliberately not localized.
+  psTitle.textContent = 'Dirty Little Todo List';
+  sheet.appendChild(psTitle);
+  const psSub = document.createElement('p');
+  psSub.className = 'ps-sub';
+  psSub.textContent = t('print.sub', {
+    name1,
+    name2,
+    date: new Date().toLocaleDateString(undefined, {
+      year: 'numeric', month: 'long', day: 'numeric',
+    }),
+  });
+  sheet.appendChild(psSub);
+  // Verdict: the stat line + the P.S., as composed on screen.
+  const psVerdict = document.createElement('p');
+  psVerdict.className = 'ps-verdict';
+  psVerdict.textContent =
+    verdict.firstChild ? verdict.firstChild.textContent : '';
+  sheet.appendChild(psVerdict);
+  const psPs = verdict.querySelector('.verdict-ps');
+  if (psPs) {
+    const psPsLine = document.createElement('p');
+    psPsLine.className = 'ps-ps';
+    psPsLine.textContent = psPs.textContent;
+    sheet.appendChild(psPsLine);
+  }
+  // The to-do rows, grouped by category exactly like the screen.
+  let psCat = null;
+  let psList = null;
+  for (const r of ordered) {
+    const cat = categoryOf(r);
+    if (cat !== psCat) {
+      const h = document.createElement('h3');
+      h.className = 'ps-cat';
+      h.textContent = cat;
+      sheet.appendChild(h);
+      psList = document.createElement('ul');
+      psList.className = 'ps-list';
+      sheet.appendChild(psList);
+      psCat = cat;
+    }
+    const li = document.createElement('li');
+    if (r.kind === 'no') {
+      // A boundary, not a to-do: no box, set apart in italics.
+      li.className = 'ps-item ps-item--no';
+      li.textContent = r.pref.label + ' — ' + t('row.notForMe', { name: r.name });
+    } else {
+      li.className = 'ps-item';
+      const box = document.createElement('span');
+      box.className = 'ps-box';
+      li.appendChild(box);
+      const txt = document.createElement('span');
+      if (r.kind === 'match' && r.m.type === 'standard') {
+        txt.textContent = r.m.preferences[0].label;
+      } else if (r.kind === 'match') {
+        if (r.m.type === 'give-take') {
+          // Both players picked BOTH sides of the pair - no side
+          // belongs to one player, so nothing to attribute.
+          txt.textContent = t('print.giveTake', {
+            a: r.m.preferences[0].label,
+            b: r.m.preferences[1].label,
+          });
+        } else {
+          // Complementary: the match loop iterates user 1's ids, so
+          // side 0 is player 1's pick, side 1 player 2's.
+          txt.textContent = t('print.pair', {
+            a: r.m.preferences[0].label, p1: name1,
+            b: r.m.preferences[1].label, p2: name2,
+          });
+        }
+      } else {
+        // Spilled secret: the label + who spilled it (+ the pass, if any).
+        const other = r.player === 'player1' ? user2 : user1;
+        const otherName = r.player === 'player1' ? name2 : name1;
+        const passed = (other.nos || []).includes(r.pref.id);
+        txt.textContent =
+          r.pref.label + ' — ' + t('row.secret', { name: r.name }) +
+          (passed ? ' (' + t('row.passed', { name: otherName }) + ')' : '');
+      }
+      li.appendChild(txt);
+    }
+    psList.appendChild(li);
+  }
+  const psFoot = document.createElement('p');
+  psFoot.className = 'ps-foot';
+  psFoot.textContent = t('print.foot');
+  sheet.appendChild(psFoot);
+
   // Draw order: a shuffled copy of the pool, so consecutive draws don't
   // repeat a challenge until every row has been drawn; the click handler
   // re-shuffles from the full pool when the queue runs dry.
@@ -1195,11 +1300,14 @@ function wireUp() {
     window.scrollTo(0, 0);
   });
 
-  // Results: start over.
+  // Results: start over. The sheet is cleared with the round, so a
+  // manual print mid-new-round can't leak the last list.
   document.getElementById('btn-restart').addEventListener('click', () => {
     state.user1 = null;
     state.user2 = null;
     resetForms();
+    document.getElementById('btn-print').classList.add('hidden');
+    document.getElementById('print-sheet').innerHTML = '';
     showScreen('user1');
     focusScreen('user1');
     window.scrollTo(0, 0);
@@ -1216,6 +1324,13 @@ function wireUp() {
     card.querySelector('.challenge-text').textContent = drawn.text + t('challenge.suffix');
     card.classList.remove('hidden');
   });
+
+  // Results: the list as a printable "to-do" - the browser's print
+  // dialog does the PDF ("Save as PDF"); the sheet itself is built in
+  // renderResults (see #print-sheet + the @media print block in CSS).
+  const btnPrint = document.getElementById('btn-print');
+  btnPrint.title = t('print.hint');
+  btnPrint.addEventListener('click', () => window.print());
 
   // Easter egg
   const heart = document.querySelector('.sld');

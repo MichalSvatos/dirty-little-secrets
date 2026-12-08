@@ -121,6 +121,13 @@
     "results.heading": "Your matches",
     "results.restart": "Start over",
 
+    "print.button": "🖨️ Print the list",
+    "print.hint": "In the print dialog choose 'Save as PDF' - and turn headers & footers off if you like.",
+    "print.sub": "{name1} & {name2} · {date}",
+    "print.pair": "{a} ({p1}) — {b} ({p2})",
+    "print.giveTake": "{a} + {b} — give & take",
+    "print.foot": "Made with Dirty Little Secrets",
+
     "footer.privacy": "No accounts, no cookies, no trackers. Made with <span class=\"sld\">💜</span>",
     "footer.pwa": "Install it to your homescreen. Plays offline, no Wi-Fi needed.",
     "footer.why": "Why I made this?",

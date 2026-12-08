@@ -1263,6 +1263,17 @@ label.no:hover {
   background: var(--btn-bg);
 }
 
+.btn.btn--link {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.btn.btn--link:hover {
+  color: var(--ink);
+}
+
 /* Results */
 .summary {
   color: var(--muted);
@@ -2040,4 +2051,135 @@ label.no:hover {
   min-width: 0;
   padding: .375rem .75rem;
   font-size: .8rem;
+}
+
+/* ------------------------------------------------------------
+   Print: the results as a black-and-white "to-do list". The sheet
+   is display:none on screen; @media print hides everything else and
+   shows only the sheet. window.print() -> "Save as PDF" in the
+   browser dialog. Pure black on white - no brand colors, no
+   gradients, no emoji.
+   ------------------------------------------------------------ */
+#print-sheet {
+  display: none;
+}
+
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  html, body {
+    background: #fff !important;
+  }
+
+  /* Only the sheet prints - everything else (header, form, toast,
+     gate, footer) is hidden. */
+  body > *:not(#print-sheet) {
+    display: none !important;
+  }
+
+  #print-sheet {
+    display: block;
+    color: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      Helvetica, Arial, sans-serif;
+    font-size: 12pt;
+    line-height: 1.45;
+  }
+
+  /* B&W only: nothing carries its screen color or glow into print. */
+  #print-sheet * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  #print-sheet .ps-title {
+    font-family: "Vegan Style", cursive;
+    font-weight: normal;
+    font-size: 28pt;
+    text-align: center;
+    margin: 0 0 3mm;
+  }
+
+  #print-sheet .ps-sub,
+  #print-sheet .ps-verdict {
+    text-align: center;
+    margin: 0 auto 5mm;
+    border: 0.5pt solid black;
+    border-radius: var(--border-radius-400);
+    max-width: 60%;
+    padding: 3mm;
+  }
+
+  #print-sheet .ps-sub {
+    font-size: 10pt;
+  }
+
+  #print-sheet .ps-ps {
+    text-align: center;
+    font-style: italic;
+    font-size: 10pt;
+    margin: 0 0 8mm;
+  }
+
+  #print-sheet .ps-cat {
+    font-size: 10pt;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    border-top: 0.5pt solid #000;
+    padding-top: 2mm;
+    margin: 5mm 0 2.5mm;
+  }
+
+  #print-sheet .ps-list {
+    list-style: none;
+    margin: 0 0 4mm;
+    padding: 0;
+  }
+
+  #print-sheet .ps-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 3mm;
+    margin: 0 0 1.8mm;
+    break-inside: avoid;
+  }
+
+  /* The tick box. */
+  #print-sheet .ps-box {
+    flex: 0 0 auto;
+    width: 4.4mm;
+    height: 4.4mm;
+    margin-top: 1mm;
+    border: 0.5pt solid #000;
+    border-radius: 0.8mm;
+  }
+
+  /* "Not for me" rows: boundaries, not to-dos - no box. */
+  #print-sheet .ps-item--no {
+    position: relative;
+    padding-left: 7.5mm;
+  }
+
+  #print-sheet .ps-item--no::before {
+    content: "\29B8";
+    font-size: 20pt;
+    line-height: 1;
+    vertical-align: middle;
+    position: absolute;
+    left: 0;
+    top: -1mm;
+  }
+
+  #print-sheet .ps-foot {
+    text-align: center;
+    font-size: 9pt;
+    border-top: 0.5pt solid #000;
+    margin-top: 6mm;
+    padding-top: 3mm;
+  }
 }

@@ -115,6 +115,9 @@
         <button id="btn-challenge" class="btn add-rotating-gradient" data-i18n="challenge.button">🎲 Pick a challenge</button>
         <button id="btn-restart" class="btn" data-i18n="results.restart">Start over</button>
       </div>
+      <div class="actions">
+        <button id="btn-print" class="btn btn--link" data-i18n="print.button">🖨️ Print the list</button>
+      </div>
     </section>
   </main>
 
@@ -161,6 +164,11 @@
       </div>
     </div>
   </footer>
+
+  <!-- The print sheet: the results as a black-and-white "to-do list".
+       Built by renderResults; shown only via @media print
+       (window.print() -> "Save as PDF"). -->
+  <div id="print-sheet" aria-hidden="true"></div>
 
   <script src="app.js"></script>
 </body>
