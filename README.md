@@ -212,6 +212,9 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.5.7
+- UPDATE - all UI copy moved to strings.json (i18n-ready)
+
 ### 1.5.6
 - UPDATE - player screens rendered from a single JS template
 - FIX - doubled jump hint on user2 + missing radiation symbol

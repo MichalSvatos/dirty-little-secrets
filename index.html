@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <p class="jump-hint">Psst — <kbd>1</kbd>–<kbd>5</kbd> skip straight to a section.</p>
+  <p class="jump-hint" data-i18n-html="jump.hint">Psst — <kbd>1</kbd>–<kbd>5</kbd> skip straight to a section.</p>
   <main class="card">
     <!-- Title + decorative glow (CSS-only particle effect) -->
     <div class="card__title">
@@ -71,15 +71,15 @@
       <h1>Dirty Little Secrets</h1>
     </div>
 
-    <p class="tagline">
+    <p class="tagline" data-i18n-html="tagline">
       It starts with a checkbox.<br>Where it ends is up to you two.
     </p>
 
     <!-- "How it works" strip — persists under the tagline on every screen. -->
     <p class="how-to">
-      <span class="step step-1">1 · Tick what you're into</span>
-      <span class="step step-2">2 · Hand the device over</span>
-      <span class="step step-3">3 · See where you match</span>
+      <span class="step step-1" data-i18n="howto.step1">1 · Tick what you're into</span>
+      <span class="step step-2" data-i18n="howto.step2">2 · Hand the device over</span>
+      <span class="step step-3" data-i18n="howto.step3">3 · See where you match</span>
     </p>
 
     <div id="load-error" class="error hidden"></div>
@@ -89,7 +89,7 @@
 
     <!-- Step 2: Waiting for User 2 -->
     <section id="screen-waiting" class="screen hidden">
-      <h2 tabindex="-1">Hand it over</h2>
+      <h2 tabindex="-1" data-i18n="waiting.heading">Hand it over</h2>
       <p class="waiting-line">Waiting for <strong>Player Two</strong> to join<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></p>
       <div class="actions">
         <button id="btn-continue" class="btn primary add-rotating-gradient">Continue (Player Two)</button>
@@ -101,19 +101,19 @@
 
     <!-- Step 4: Results -->
     <section id="screen-results" class="screen hidden">
-      <h2 tabindex="-1">Your matches</h2>
+      <h2 tabindex="-1" data-i18n="results.heading">Your matches</h2>
       <p id="match-summary" class="summary"></p>
       <p id="compat-verdict" class="verdict hidden"></p>
       <div id="match-list"></div>
       <!-- Card renders above the button that summoned it, so the result is
            always visible next to the action — no scroll needed. -->
       <div id="challenge-card" class="challenge-card hidden">
-        <span class="challenge-kicker">🎲 Tonight's challenge</span>
+        <span class="challenge-kicker" data-i18n="challenge.kicker">🎲 Tonight's challenge</span>
         <span class="challenge-text"></span>
       </div>
       <div class="actions">
-        <button id="btn-challenge" class="btn add-rotating-gradient">🎲 Pick a challenge</button>
-        <button id="btn-restart" class="btn">Start over</button>
+        <button id="btn-challenge" class="btn add-rotating-gradient" data-i18n="challenge.button">🎲 Pick a challenge</button>
+        <button id="btn-restart" class="btn" data-i18n="results.restart">Start over</button>
       </div>
     </section>
   </main>
@@ -122,19 +122,19 @@
        Toggled by CONTENT_GATE in app.js; visual polish pending. -->
   <div id="content-gate" class="gate hidden" role="dialog" aria-modal="true" aria-labelledby="gate-title">
     <div class="gate-card card">
-      <h2 id="gate-title">Before we spill anything ...</h2>
-      <p>
+      <h2 id="gate-title" data-i18n="gate.title">Before we spill anything ...</h2>
+      <p data-i18n="gate.body">
         This is an adult game. The list below contains things
         that wouldn't survive a work screen share, a family group
         chat, or your grandma's phone.
       </p>
-      <p class="tagline color-gold">
+      <p class="tagline color-gold" data-i18n="gate.age">
         By continuing you confirm that everyone with this device
         is of legal age in your area.
       </p>
       <div class="gate-actions">
-        <button id="btn-gate-yes" class="btn primary">We're of age — let's go</button>
-        <button id="btn-gate-no" class="btn">I'm not of age</button>
+        <button id="btn-gate-yes" class="btn primary" data-i18n="gate.yes">We're of age — let's go</button>
+        <button id="btn-gate-no" class="btn" data-i18n="gate.no">I'm not of age</button>
       </div>
     </div>
   </div>
@@ -142,19 +142,19 @@
   <!-- Update toast: a new service-worker version installed and is waiting
        for a reload (see registerServiceWorker in app.js). -->
   <div id="sw-update" class="sw-update hidden card" role="status">
-    <span class="sw-update__text">✨ New version available!</span>
-    <button id="sw-update-reload" class="btn sw-update__btn add-rotating-gradient" type="button">Reload</button>
+    <span class="sw-update__text" data-i18n="sw.update.title">✨ New version available!</span>
+    <button id="sw-update-reload" class="btn sw-update__btn add-rotating-gradient" type="button" data-i18n="sw.update.reload">Reload</button>
   </div>
 
   <footer class="footer">
     <div>© <span id="year"></span> <a href="https://svatos.dev" target="_blank" rel="noopener">Michal Svatos</a> | <a href="https://github.com/MichalSvatos/dirty-little-secrets" target="_blank" rel="noopener">Github</a> (<span id="version"><a href="https://github.com/MichalSvatos/dirty-little-secrets#changelog" target="_blank" rel="noopener">Changelog</a></span>)</div>
-    <div>No accounts, no cookies, no trackers. Made with <span class="sld">💜</span></div>
-    <div>Install it to your homescreen. Plays offline, no Wi-Fi needed.</div>
+    <div data-i18n-html="footer.privacy">No accounts, no cookies, no trackers. Made with <span class="sld">💜</span></div>
+    <div data-i18n="footer.pwa">Install it to your homescreen. Plays offline, no Wi-Fi needed.</div>
     <div>
       <label for="why" class="why-label">
-        <input type="checkbox" name="why" id="why" class="sr-only"> Why I made this?
+        <input type="checkbox" name="why" id="why" class="sr-only"> <span data-i18n="footer.why">Why I made this?</span>
       </label>
-      <div class="why-text">
+      <div class="why-text" data-i18n-html="footer.whyText">
         <p>Talking about what you actually want in bed is hard. Even in a long relationship. People are shy, don't know how to start, don't know how their partner will react - and where you come from, sex might be something you don't talk about - or even let yourself think about. So nothing gets said. And the silence tends to last for years ...</p>
         <p>So I wanted to make something that skips the awkward part: a game, not a conversation. Checkboxes instead of confessions. It's funny, it's low-pressure, and seeing your partner's list turns a scary talk into something you do together. That's all this is trying to be - an icebreaker that gets you to actually say the words out loud.</p>
         <p><strong>Because life is too short not to have fun just because you were too scared to ask.</strong></p>

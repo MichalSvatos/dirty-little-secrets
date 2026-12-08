@@ -131,6 +131,21 @@ function pickT(key, params) {
   return interpolate(s, params);
 }
 
+/** One pass over the static markup: [data-i18n] -> textContent,
+ *  [data-i18n-html] -> innerHTML (trusted strings only - no user
+ *  input ever reaches these). Strings may carry small decorative
+ *  fragments (<br>, <kbd>, <strong>, emoji); functional markup
+ *  (badges, buttons, inputs) stays in the template. The HTML keeps
+ *  the English text as the no-JS fallback. */
+function applyI18n() {
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    el.textContent = t(el.dataset.i18n);
+  }
+  for (const el of document.querySelectorAll('[data-i18n-html]')) {
+    el.innerHTML = t(el.dataset.i18nHtml);
+  }
+}
+
 /* Fisher-Yates: shuffle in place, return the array. */
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -1296,6 +1311,17 @@ function init() {
       state.byId = byId;
       STRINGS = strings;
       state.dareGates = Array.isArray(config.dareGates) ? config.dareGates : [];
+      // Static screens (gate, how-to, waiting, results, footer,
+      // toast): text via the data-i18n attributes. The waiting
+      // screen's two strings take the player's name, so they're
+      // set explicitly here.
+      applyI18n();
+      const playerTwo = t('player.name.two');
+      document.querySelector('#screen-waiting .waiting-line').innerHTML =
+        t('waiting.line', { name: '<strong>' + playerTwo + '</strong>' }) +
+        '<span class="dot">.</span>'.repeat(3);
+      document.getElementById('btn-continue').textContent =
+        t('waiting.button', { name: playerTwo });
       renderPlayerScreen('screen-user1', 1);
       renderPlayerScreen('screen-user2', 2);
       renderPreferenceForm('user1-form');
