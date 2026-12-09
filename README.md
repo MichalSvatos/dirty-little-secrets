@@ -212,6 +212,9 @@ Ideas, in no particular order, no promises:
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
 
+### 1.5.10
+- TWEAK - verdict: 8 rating bands (was 5) + new copy
+
 ### 1.5.9
 - FIX - PWA banner Reload now actually loads the new shell (skipWaiting on request)
 - FIX - `❤️‍🔥 F*CK YEAH!` icon is now visible again

@@ -41,21 +41,29 @@
 
     "verdict.share": "You share {pct}% of your secrets - {tail}",
     "verdict.tier100": "every single one. Nothing left to negotiate - only to schedule.",
-    "verdict.tier75": "that’s the percentage where eye contact in public stops being a coincidence.",
-    "verdict.tier50": "at least half. The rest is the dare.",
+    "verdict.tier80": "basically everything. We've stopped being surprised and started being jealous.",
+    "verdict.tier60": "most of them. The rest doesn't need convincing. It needs a location.",
+    "verdict.tier40": "about half. The rest is the dare.",
     "verdict.tier25": "a fine foundation for a very long, interesting argument.",
+    "verdict.tier10": "a sliver. For the record: we've seen less. We've seen zero.",
+    "verdict.tier1": "a rounding error. We've kept the receipt in case you want to argue.",
     "verdict.tier0": "you clearly went to different lives. Good taste in games, apparently shared.",
     "verdict.ps.tier100": [
       "Nobody left anything hidden. Bold. Efficient. We respect it.",
       "A perfect score. We are legally required to be proud.",
       "Statistically, you two are one person with two accounts."
     ],
-    "verdict.ps.tier75": [
+    "verdict.ps.tier80": [
       "The other {rest}% is where the plot twist lives.",
       "Deadly enough to be a problem. Keep going.",
       "The other {rest}%? Classified. Next round, maybe."
     ],
-    "verdict.ps.tier50": [
+    "verdict.ps.tier60": [
+      "Three quarters there. The last bit is the interesting part.",
+      "A strong showing. The gap is the dare, not the flaw.",
+      "That's a headline number. We're writing it down."
+    ],
+    "verdict.ps.tier40": [
       "The other {rest}% is the homework.",
       "Good stories start on solid ground.",
       "Enough to be dangerous. Enough to be interesting."
@@ -64,6 +72,16 @@
       "Different, apparently. That’s a feature, not a bug.",
       "The {rest}% gap is where the banter lives.",
       "Low overlap, high stakes. It works in your favor."
+    ],
+    "verdict.ps.tier10": [
+      "A sliver - but slivers are how the good ones start.",
+      "The {rest}% gap is big, which means the dare has room to run.",
+      "Small overlap, huge canvas. We like it here."
+    ],
+    "verdict.ps.tier1": [
+      "Barely a spark. Which is exactly when they're most worth chasing.",
+      "The {rest}% gap isn't a wall. It's a dare with the lights off.",
+      "Almost nothing in common. That's a first date, not a verdict."
     ],
     "verdict.ps.tier0": [
       "Next round, spill your flagged picks - curiosity compounds.",

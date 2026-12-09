@@ -15,7 +15,7 @@
  * on activate).
  * ============================================================ */
 
-const CACHE_VERSION = 'v1.5.9';
+const CACHE_VERSION = 'v1.5.10';
 
 const PRECACHE = [
   './',

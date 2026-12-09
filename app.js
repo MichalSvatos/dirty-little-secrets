@@ -893,9 +893,12 @@ function renderResults(matches, user1, user2) {
   // unshared share, interpolated into the P.S. lines.
   const tiers = [
     [100, 'verdict.tier100', 'verdict.ps.tier100'],
-    [75, 'verdict.tier75', 'verdict.ps.tier75'],
-    [50, 'verdict.tier50', 'verdict.ps.tier50'],
+    [80, 'verdict.tier80', 'verdict.ps.tier80'],
+    [60, 'verdict.tier60', 'verdict.ps.tier60'],
+    [40, 'verdict.tier40', 'verdict.ps.tier40'],
     [25, 'verdict.tier25', 'verdict.ps.tier25'],
+    [10, 'verdict.tier10', 'verdict.ps.tier10'],
+    [1, 'verdict.tier1', 'verdict.ps.tier1'],
     [0, 'verdict.tier0', 'verdict.ps.tier0'],
   ];
   const tier = tiers.find(([min]) => pct >= min);
