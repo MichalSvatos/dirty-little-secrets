@@ -1640,6 +1640,10 @@ label.no:hover {
   }
 }
 
+.badge.yeah .arrow {
+  display: block;
+}
+
 /* Arrows inside badges follow the badge's own color */
 .badge .arrow { color: inherit; }
 

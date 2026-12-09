@@ -103,12 +103,12 @@
     "howto.step1": "1 · Tick what you're into",
     "howto.step2": "2 · Hand the device over",
     "howto.step3": "3 · See where you match",
-    "jump.hint": "Psst — <kbd>1</kbd>–<kbd>5</kbd> skip straight to a section.",
+    "jump.hint": "Psst - <kbd>1</kbd>–<kbd>5</kbd> skip straight to a section.",
 
     "gate.title": "Before we spill anything ...",
     "gate.body": "This is an adult game. The list below contains things that wouldn't survive a work screen share, a family group chat, or your grandma's phone.",
     "gate.age": "By continuing you confirm that everyone with this device is of legal age in your area.",
-    "gate.yes": "We're of age — let's go",
+    "gate.yes": "We're of age - let's go",
     "gate.no": "I'm not of age",
 
     "sw.update.title": "✨ New version available!",
@@ -124,8 +124,8 @@
     "print.button": "🖨️ Print the list",
     "print.hint": "In the print dialog choose 'Save as PDF' - and turn headers & footers off if you like.",
     "print.sub": "{name1} & {name2} · {date}",
-    "print.pair": "{a} ({p1}) — {b} ({p2})",
-    "print.giveTake": "{a} + {b} — give & take",
+    "print.pair": "{a} ({p1}) - {b} ({p2})",
+    "print.giveTake": "{a} + {b} - give & take",
     "print.foot": "Made with Dirty Little Secrets",
 
     "footer.privacy": "No accounts, no cookies, no trackers. Made with <span class=\"sld\">💜</span>",

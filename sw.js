@@ -15,7 +15,7 @@
  * on activate).
  * ============================================================ */
 
-const CACHE_VERSION = 'v1.5.8';
+const CACHE_VERSION = 'v1.5.9';
 
 const PRECACHE = [
   './',
@@ -42,6 +42,14 @@ self.addEventListener('activate', (event) => {
       ))
       .then(() => self.clients.claim())
   );
+});
+
+/* The update banner in app.js sends SKIP_WAITING when the user taps
+   Reload. Without this, a new worker stays WAITING until the last old
+   page closes - so a plain reload is still served by the old worker,
+   the version never bumps, and the banner comes right back. */
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('fetch', (event) => {

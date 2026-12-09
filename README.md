@@ -1,4 +1,4 @@
-![Dirty Little Secrets — it starts with a checkbox. Where it ends is up to you two.](docs/preview-header-dls.png)
+![Dirty Little Secrets - it starts with a checkbox. Where it ends is up to you two.](docs/preview-header-dls.png)
 ***
 
 # Dirty Little Secrets
@@ -9,16 +9,16 @@
 > `preferences.json` and the UI copy contain adult-themed items. The app
 > shows an age-confirmation screen before any of it loads.
 
-**Live version:** [dirtylittlesecrets.surge.sh](https://dirtylittlesecrets.surge.sh/)
+**Live version:** [dirtylittlesecrets.surge.sh](https://dirtylittlesecrets.surge.sh)
 
 **A two-player game of sexual compatibility for one shared device:**
 
-1. **Player One** checks preferences — and optionally takes the **dare**
-   to unlock the deeper categories — then clicks **I'm in** → the app
+1. **Player One** checks preferences - and optionally takes the **dare**
+   to unlock the deeper categories - then clicks **I'm in** → the app
    enters the **Hand it over** waiting state.
 2. **Player Two** clicks **Continue**, checks preferences, and clicks
    **See what we've got**.
-3. The app shows every **match** — exact, complementary, or `Give & take` —
+3. The app shows every **match** - exact, complementary, or `Give & take` -
    with each player's intensity (`🔥 Curious to try` or `❤️‍🔥 F*CK YEAH!`), and
    any hard `🚫 Not for me` answers to things the partner picked.
 
@@ -34,18 +34,18 @@ Features:
 - 🔒 **The dare** - the deep-cut categories (Kinks and Niche) sit at the end
   of each list with their rows hidden behind a dare row under the
   category heading. Tapping it unfolds the list in place, right below
-  the gate — each player dares independently, and re-locking never
+  the gate - each player dares independently, and re-locking never
   clears a pick (hiding is display-only).
 - **"Spill" (the SEALED / SPILLED toggle)** - a player's flagged picks (`🔥 Curious to try` or
   `❤️‍🔥 F*CK YEAH!`) appear in the results as `X's secret` rows even when
   they don't match, grouped by category after that category's matches.
 - **☢️ "Nuclear option" (the SAFE / ARMED toggle)** - every pick a player
-  checked appears in the results as a `X's secret` row, flagged or not —
+  checked appears in the results as a `X's secret` row, flagged or not -
   the full reveal. Mutually exclusive with "Spill": checking one unchecks
   the other.
-- **Three match types** - exact matches as **"Both chose"** rows;
+- **Three match types** - exact matches as `Both chose` rows;
   complementary opposites (e.g. giving ↔ receiving a massage) as
-  **"Complementary"** rows; and when *both* players check *both* sides of an
+  `Complementary` rows; and when *both* players check *both* sides of an
   opposite pair, the pair collapses into a single `Give & take` row
   instead of a redundant `Complementary` row on top of two `Both chose` rows.
 - **Flags in the results** - a flagged pick gets a badge on its match row
@@ -64,7 +64,7 @@ Features:
   or "Add to Home Screen"); works offline once it's loaded.
 
 ## What it looks like
-![Dirty Little Secrets — App showcase](docs/gh-showcase.png)
+![Dirty Little Secrets - App showcase](docs/gh-showcase.png)
 
 ## Why I made this?
 
@@ -160,7 +160,7 @@ complement references) and errors are shown in the UI.
 Hiding a category behind a dare = listing it in `dareGates` with its
 `locked` / `revealed` copy. The category leaves its original spot, and one
 gate per entry is rendered at the end of the form, in config order. Each
-player unlocks their own gates, and unlocking is display-only — picks
+player unlocks their own gates, and unlocking is display-only - picks
 survive re-locking.
 
 The rest of the UI text - verdict lines, match badges, P.S. variants,
@@ -185,7 +185,7 @@ in the results (`Both chose`, `Complementary`, `Give & take`). Selections are
 collected as `{ id, flag }` objects, where `flag` is the choice's flag
 (`"curious"`, `"yeah"`, or `null`), plus a separate `nos` list of the
 `🚫 Not for me` ids. Flags and nos are display-only: they never affect
-matching. The dare gates are display-only too — they only control when a
+matching. The dare gates are display-only too - they only control when a
 category's checkboxes unfold on the form. "Spill" and the "Nuclear
 option" are display-only as well: "Spill" lets a player's flagged
 unmatched picks show up as `X's secret` rows, the "Nuclear option" lets
@@ -211,6 +211,11 @@ Ideas, in no particular order, no promises:
 
 Versioning starts with PWA support (2026-11-26). The version is the `CACHE_VERSION` in `sw.js` as of that
 commit.
+
+### 1.5.9
+- FIX - PWA banner Reload now actually loads the new shell (skipWaiting on request)
+- FIX - `❤️‍🔥 F*CK YEAH!` icon is now visible again
+- UPDATE - README
 
 ### 1.5.8
 - NEW - results as a printable black-&-white to-do list (Save as PDF)
@@ -281,7 +286,7 @@ commit.
 - FIX - Android PWA is now full screen. This time I mean it.
 
 ### 1.3.0
-- NEW - "Dare gate" — KINKS and NICHE categories are now "secret" and must be revealed by the user to declutter the UI and hide potentially triggering content.
+- NEW - "Dare gate" - KINKS and NICHE categories are now "secret" and must be revealed by the user to declutter the UI and hide potentially triggering content.
 - TWEAK - Android PWA is now full screen
 - TWEAK - tiny refactoring (CSS vars)
 

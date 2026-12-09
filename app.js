@@ -1360,7 +1360,22 @@ function wireUp() {
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   document.getElementById('sw-update-reload').addEventListener('click', () => {
-    window.location.reload();
+    // A plain reload isn't enough: the OLD worker still controls this
+    // page, so it would serve the old shell again and the banner would
+    // come right back. Ask the waiting worker to take over first (sw.js
+    // answers SKIP_WAITING), and only reload once it really does.
+    const tookOver = new Promise((resolve) => {
+      navigator.serviceWorker.addEventListener(
+        'controllerchange',
+        resolve,
+        { once: true }
+      );
+      setTimeout(resolve, 1000); // fallback if the event never fires
+    });
+    navigator.serviceWorker.getRegistration().then((reg) => {
+      if (reg && reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+    });
+    tookOver.then(() => window.location.reload());
   });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').then((reg) => {
